@@ -169,7 +169,7 @@ export function BuyerDashboard() {
 
         <div className="mt-8 overflow-hidden rounded-lg">
           <img
-            src={apartment.apartment_number === '1' ? "/ZOS_251106_Visu_3.jpg" : "/ZOS_251106_Visu_1.jpg"}
+            src={apartment.apartment_number === '1' ? "/ZOS_251106_Visu_1.jpg" : "/ZOS_251106_Visu_1.jpg"}
             alt={t('buyer.projectViewAlt')}
             className="w-full h-auto"
           />

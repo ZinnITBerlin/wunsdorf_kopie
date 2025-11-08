@@ -1,0 +1,196 @@
+import { createContext, useContext, useState, ReactNode } from 'react';
+
+type Language = 'en' | 'de';
+
+interface LanguageContextType {
+  language: Language;
+  setLanguage: (lang: Language) => void;
+  t: (key: string) => string;
+}
+
+const translations = {
+  en: {
+    // Header
+    'header.buyer': 'Buyer',
+    'header.admin': 'Admin',
+
+    // Footer
+    'footer.contact': 'CONTACT US',
+
+    // Buyer Dashboard
+    'buyer.welcome': 'Welcome to Your Portal',
+    'buyer.subtitle': 'Track the construction progress of your new home in real-time',
+    'buyer.viewProgress': 'View Construction Progress',
+    'buyer.viewApartment': 'View Your Apartment',
+    'buyer.propertyDetails': 'Property Details',
+    'buyer.building': 'Building',
+    'buyer.apartment': 'Apartment',
+    'buyer.floor': 'Floor',
+    'buyer.bedrooms': 'Bedrooms',
+    'buyer.projectTitle': 'Project Zossen/ Wünsdorf: New Construction Houses 11 – 15',
+    'buyer.projectAddress': 'Martin-Luther-Straße/ An den Birken in 15806 Zossen',
+    'buyer.projectDesc1': 'Directly at the gates of Berlin in the Teltow-Fläming district of Brandenburg lies an idyllic and residential hidden gem: Wünsdorf. This part of the city of Zossen combines quiet and idyllic living with modern infrastructure and good transport connections to the nearby capital.',
+    'buyer.projectDesc2': 'The people living here enjoy a high quality of life in a natural atmosphere. Framed by lakes and wildly romantic pine forests, Wünsdorf offers what many people can only dream of: a retreat full of serenity and relaxation.',
+    'buyer.projectDesc3': 'With every breath you feel the harmony between the nearby city and untouched nature. As an ideal retreat for freedom-loving people whose well-being is the top priority, Wünsdorf offers enormous potential for a residential investment.',
+    'buyer.projectDesc4': 'This also applies to the 5 new multi-family houses, whose provisional designation is "Houses 11-15".',
+    'buyer.noApartments': 'No Apartments Available',
+    'buyer.noApartmentsDesc': 'No apartments have been added to the system yet.',
+    'buyer.projectViewAlt': 'Project View',
+
+    // Admin Dashboard
+    'admin.title': 'Admin Dashboard',
+    'admin.subtitle': 'Manage construction photos and user access',
+    'admin.uploadPhotos': 'Upload Photos',
+    'admin.managePhotos': 'Manage Photos',
+    'admin.users': 'Users',
+    'admin.uploadTitle': 'Upload Construction Photos',
+    'admin.uploadType': 'Upload Type',
+    'admin.buildingProgress': 'Building Progress',
+    'admin.apartmentRoom': 'Apartment Room',
+    'admin.selectBuilding': 'Select a building',
+    'admin.selectApartment': 'Select an apartment',
+    'admin.selectRoom': 'Select a room',
+    'admin.caption': 'Caption (Optional)',
+    'admin.captionPlaceholder': 'Add a description for these photos...',
+    'admin.photos': 'Photos',
+    'admin.uploading': 'Uploading...',
+    'admin.uploadButton': 'Upload Photos',
+    'admin.deleteConfirm': 'Are you sure you want to delete this photo?',
+    'admin.deleteSuccess': 'Photo deleted successfully',
+    'admin.deleteError': 'Error deleting photo',
+    'admin.uploadSuccess': 'Successfully uploaded',
+    'admin.uploadError': 'Error uploading photos. Please try again.',
+    'admin.selectFile': 'Please select at least one photo',
+    'admin.noPhotos': 'No photos uploaded yet.',
+    'admin.delete': 'Delete',
+    'admin.name': 'Name',
+    'admin.email': 'Email',
+    'admin.role': 'Role',
+    'admin.created': 'Created',
+
+    // Building Progress
+    'building.title': 'Construction Progress',
+    'building.overview': 'Building Overview',
+    'building.gallery': 'Photo Gallery',
+    'building.noPhotos': 'No construction photos available yet',
+    'building.backToDashboard': 'Back to Dashboard',
+    'building.apartments': 'Apartments',
+    'building.viewAlt': 'Building View',
+    'building.progressAlt': 'Construction progress',
+
+    // Apartment Detail
+    'apartment.title': 'Your Apartment',
+    'apartment.details': 'Apartment Details',
+    'apartment.number': 'Number',
+    'apartment.overview': 'Overview',
+    'apartment.rooms': 'Room Progress',
+    'apartment.noRooms': 'No room photos available yet',
+    'apartment.backToBuilding': 'Back to Building Progress',
+    'apartment.viewAlt': 'Apartment View',
+    'apartment.progressAlt': 'Construction progress',
+  },
+  de: {
+    // Header
+    'header.buyer': 'Käufer',
+    'header.admin': 'Admin',
+
+    // Footer
+    'footer.contact': 'KONTAKTIEREN SIE UNS',
+
+    // Buyer Dashboard
+    'buyer.welcome': 'Willkommen in Ihrem Portal',
+    'buyer.subtitle': 'Verfolgen Sie den Baufortschritt Ihres neuen Zuhauses in Echtzeit',
+    'buyer.viewProgress': 'Baufortschritt ansehen',
+    'buyer.viewApartment': 'Ihre Wohnung ansehen',
+    'buyer.propertyDetails': 'Immobiliendetails',
+    'buyer.building': 'Gebäude',
+    'buyer.apartment': 'Wohnung',
+    'buyer.floor': 'Etage',
+    'buyer.bedrooms': 'Schlafzimmer',
+    'buyer.projectTitle': 'Projekt Zossen/ Wünsdorf: Neubau Häuser 11 – 15',
+    'buyer.projectAddress': 'Martin-Luther-Straße/ An den Birken in 15806 Zossen',
+    'buyer.projectDesc1': 'Direkt vor den Toren Berlins im Landkreis Teltow-Fläming Brandenburg liegt idyllisch und wohnlich ein unentdecktes Juwel: Wünsdorf. Dieser Ortsteil der Stadt Zossen verbindet ruhiges und idyllisches Wohnen mit moderner Infrastruktur und guter Verkehrsanbindung an die nahe Hauptstadt.',
+    'buyer.projectDesc2': 'Die hier lebenden Menschen erfreuen sich an einer hohen Lebensqualität in naturnaher Atmosphäre. Eingerahmt von Seen und wildromantischem Kiefernwald ermöglicht Wünsdorf, wovon viele Menschen lediglich zu träumen vermögen: einen Rückzugsort voller Gelassenheit und Erholung.',
+    'buyer.projectDesc3': 'Mit jedem Atemzug spüren Sie die Harmonie zwischen nahe gelegener Stadt und unbelasteter Natur. Als idealer Rückzugsort für freiheitsliebende Menschen, deren Wohlbefinden oberste Priorität hat, bietet Wünsdorf enormes Potential für ein Wohninvestment.',
+    'buyer.projectDesc4': 'So auch für die 5 Neubau-Mehrfamilienhäuser, deren vorläufige Bezeichnung „Häuser 11-15" lautet.',
+    'buyer.noApartments': 'Keine Wohnungen verfügbar',
+    'buyer.noApartmentsDesc': 'Es wurden noch keine Wohnungen zum System hinzugefügt.',
+    'buyer.projectViewAlt': 'Projektansicht',
+
+    // Admin Dashboard
+    'admin.title': 'Admin Dashboard',
+    'admin.subtitle': 'Verwalten Sie Baufotos und Benutzerzugriff',
+    'admin.uploadPhotos': 'Fotos hochladen',
+    'admin.managePhotos': 'Fotos verwalten',
+    'admin.users': 'Benutzer',
+    'admin.uploadTitle': 'Baufotos hochladen',
+    'admin.uploadType': 'Upload-Typ',
+    'admin.buildingProgress': 'Gebäudefortschritt',
+    'admin.apartmentRoom': 'Wohnungsraum',
+    'admin.selectBuilding': 'Wählen Sie ein Gebäude',
+    'admin.selectApartment': 'Wählen Sie eine Wohnung',
+    'admin.selectRoom': 'Wählen Sie einen Raum',
+    'admin.caption': 'Beschriftung (Optional)',
+    'admin.captionPlaceholder': 'Fügen Sie eine Beschreibung für diese Fotos hinzu...',
+    'admin.photos': 'Fotos',
+    'admin.uploading': 'Hochladen...',
+    'admin.uploadButton': 'Fotos hochladen',
+    'admin.deleteConfirm': 'Möchten Sie dieses Foto wirklich löschen?',
+    'admin.deleteSuccess': 'Foto erfolgreich gelöscht',
+    'admin.deleteError': 'Fehler beim Löschen des Fotos',
+    'admin.uploadSuccess': 'Erfolgreich hochgeladen',
+    'admin.uploadError': 'Fehler beim Hochladen der Fotos. Bitte versuchen Sie es erneut.',
+    'admin.selectFile': 'Bitte wählen Sie mindestens ein Foto aus',
+    'admin.noPhotos': 'Noch keine Fotos hochgeladen.',
+    'admin.delete': 'Löschen',
+    'admin.name': 'Name',
+    'admin.email': 'E-Mail',
+    'admin.role': 'Rolle',
+    'admin.created': 'Erstellt',
+
+    // Building Progress
+    'building.title': 'Baufortschritt',
+    'building.overview': 'Gebäudeübersicht',
+    'building.gallery': 'Fotogalerie',
+    'building.noPhotos': 'Noch keine Baufotos verfügbar',
+    'building.backToDashboard': 'Zurück zum Dashboard',
+    'building.apartments': 'Wohnungen',
+    'building.viewAlt': 'Gebäudeansicht',
+    'building.progressAlt': 'Baufortschritt',
+
+    // Apartment Detail
+    'apartment.title': 'Ihre Wohnung',
+    'apartment.details': 'Wohnungsdetails',
+    'apartment.number': 'Nummer',
+    'apartment.overview': 'Übersicht',
+    'apartment.rooms': 'Raumfortschritt',
+    'apartment.noRooms': 'Noch keine Raumfotos verfügbar',
+    'apartment.backToBuilding': 'Zurück zum Gebäudefortschritt',
+    'apartment.viewAlt': 'Wohnungsansicht',
+    'apartment.progressAlt': 'Baufortschritt',
+  },
+};
+
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [language, setLanguage] = useState<Language>('de');
+
+  const t = (key: string): string => {
+    return translations[language][key as keyof typeof translations.en] || key;
+  };
+
+  return (
+    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}
+
+export function useLanguage() {
+  const context = useContext(LanguageContext);
+  if (!context) {
+    throw new Error('useLanguage must be used within a LanguageProvider');
+  }
+  return context;
+}

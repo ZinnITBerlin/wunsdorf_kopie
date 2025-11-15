@@ -5,10 +5,10 @@ import { Building2, DoorOpen, ChevronRight, Ruler, Bed } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 type Apartment = Database['public']['Tables']['apartments']['Row'];
-type Building = Database['public']['Tables']['buildings']['Row'];
+type BuildingType = Database['public']['Tables']['buildings']['Row'];
 
 interface ApartmentWithBuilding extends Apartment {
-  building: Building;
+  building: BuildingType;
 }
 
 export function BuyerDashboard() {

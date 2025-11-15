@@ -5,12 +5,12 @@ import { ArrowLeft, Calendar, Image as ImageIcon, X } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 type Apartment = Database['public']['Tables']['apartments']['Row'];
-type Building = Database['public']['Tables']['buildings']['Row'];
+type BuildingType = Database['public']['Tables']['buildings']['Row'];
 type RoomCategory = Database['public']['Tables']['room_categories']['Row'];
 type Photo = Database['public']['Tables']['photos']['Row'];
 
 interface ApartmentWithBuilding extends Apartment {
-  building: Building;
+  building: BuildingType;
 }
 
 interface RoomWithPhotos extends RoomCategory {

@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Database } from '../lib/database.types';
-import { Building, Home, ChevronRight, Layers } from 'lucide-react';
+import { Building2, DoorOpen, ChevronRight, Ruler, Bed } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 type Apartment = Database['public']['Tables']['apartments']['Row'];
-type Building = Database['public']['Tables']['buildings']['Row'];
+type BuildingType = Database['public']['Tables']['buildings']['Row'];
 
 interface ApartmentWithBuilding extends Apartment {
-  building: Building;
+  building: BuildingType;
 }
 
 export function BuyerDashboard() {
@@ -50,7 +50,7 @@ export function BuyerDashboard() {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12">
         <div className="bg-[#CCBBA1]/10 border border-[#CCBBA1] rounded-2xl p-8 text-center">
-          <Home className="w-12 h-12 text-[#8D784A] mx-auto mb-4" />
+          <DoorOpen className="w-12 h-12 text-[#8D784A] mx-auto mb-4" />
           <h2 className="text-xl font-semibold text-[#8D784A] mb-2">{t('buyer.noApartments')}</h2>
           <p className="text-[#8D784A]">
             {t('buyer.noApartmentsDesc')}
@@ -130,7 +130,7 @@ export function BuyerDashboard() {
           <div className="group p-6 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-xl border border-[#CCBBA1] hover:shadow-md transition-all duration-200">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 bg-[#8D784A]/10 rounded-lg flex items-center justify-center">
-                <Building className="w-5 h-5 text-[#8D784A]" />
+                <Building2 className="w-5 h-5 text-[#8D784A]" />
               </div>
               <p className="text-sm font-medium text-[#8D784A]">{t('buyer.building')}</p>
             </div>
@@ -139,7 +139,7 @@ export function BuyerDashboard() {
           <div className="group p-6 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-xl border border-[#CCBBA1] hover:shadow-md transition-all duration-200">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 bg-[#8D784A]/10 rounded-lg flex items-center justify-center">
-                <Home className="w-5 h-5 text-[#8D784A]" />
+                <DoorOpen className="w-5 h-5 text-[#8D784A]" />
               </div>
               <p className="text-sm font-medium text-[#8D784A]">{t('buyer.apartment')}</p>
             </div>
@@ -148,7 +148,7 @@ export function BuyerDashboard() {
           <div className="group p-6 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-xl border border-[#CCBBA1] hover:shadow-md transition-all duration-200">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 bg-[#8D784A]/10 rounded-lg flex items-center justify-center">
-                <Layers className="w-5 h-5 text-[#8D784A]" />
+                <Ruler className="w-5 h-5 text-[#8D784A]" />
               </div>
               <p className="text-sm font-medium text-[#8D784A]">{t('buyer.floor')}</p>
             </div>
@@ -157,7 +157,7 @@ export function BuyerDashboard() {
           <div className="group p-6 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-xl border border-[#CCBBA1] hover:shadow-md transition-all duration-200">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 bg-[#8D784A]/10 rounded-lg flex items-center justify-center">
-                <Home className="w-5 h-5 text-[#8D784A]" />
+                <Bed className="w-5 h-5 text-[#8D784A]" />
               </div>
               <p className="text-sm font-medium text-[#8D784A]">{t('buyer.bedrooms')}</p>
             </div>

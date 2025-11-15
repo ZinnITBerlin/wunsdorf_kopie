@@ -5,12 +5,12 @@ import { ArrowLeft, Calendar, Image as ImageIcon, X } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 type Apartment = Database['public']['Tables']['apartments']['Row'];
-type BuildingType = Database['public']['Tables']['buildings']['Row'];
+type Building = Database['public']['Tables']['buildings']['Row'];
 type RoomCategory = Database['public']['Tables']['room_categories']['Row'];
 type Photo = Database['public']['Tables']['photos']['Row'];
 
 interface ApartmentWithBuilding extends Apartment {
-  building: BuildingType;
+  building: Building;
 }
 
 interface RoomWithPhotos extends RoomCategory {
@@ -94,41 +94,18 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
       </a>
 
       <div className="mb-10">
-        <h1 className="text-4xl font-bold text-[#8D784A] mb-3">
-          {t('buyer.apartment')} {apartment.apartment_number}
-          {apartment.apartment_type && <span className="ml-3 text-3xl font-medium text-[#8D784A]/70">- {apartment.apartment_type}</span>}
-        </h1>
+        <h1 className="text-4xl font-bold text-[#8D784A] mb-3">{t('buyer.apartment')} {apartment.apartment_number}</h1>
         <p className="text-lg text-[#8D784A]">
           {apartment.building.name} • {t('buyer.floor')} {apartment.floor} • {apartment.has_second_bedroom ? '2' : '1'} {t('buyer.bedrooms')}
         </p>
       </div>
 
-      <div className="mb-10 space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white rounded-2xl shadow-lg p-6 border border-[#CCBBA1] flex items-center justify-center">
-            <img
-              src={apartment.apartment_type === 'Typ A' ? "/floor_plan_typ_a.png" : "/floor_plan_typ_b.png"}
-              alt="Grundriss"
-              className="max-w-full h-auto rounded-lg"
-              style={{ maxHeight: '600px' }}
-            />
-          </div>
-          <div className="bg-white rounded-2xl shadow-lg p-6 border border-[#CCBBA1] flex items-center justify-center">
-            <img
-              src={apartment.apartment_type === 'Typ A' ? "/floor_plan_typ_a_table.png" : "/floor_plan_typ_b_table.png"}
-              alt="Flächenübersicht"
-              className="max-w-full h-auto rounded-lg"
-              style={{ maxHeight: '600px' }}
-            />
-          </div>
-        </div>
-        <div className="bg-[#CCBBA1]/10 border border-[#CCBBA1] rounded-xl p-6">
-          <p className="text-xs text-[#8D784A] leading-relaxed">
-            Der abgebildete Grundriss ist lediglich eine symbolhafte, nicht maßstabsgetreue Illustration, die dazu dient, sich einen Eindruck von der Immobilie zu verschaffen.
-            Er kann vom aktuellen Stand der Planung abweichen. Die Möblierung ist nicht Gegenstand des Angebotes. Die Flächenangaben können ebenfalls vom aktuellen Stand abweichen.
-            Maßgeblich sind die Angaben im notariellen Kaufvertrag. Irrtümer und Änderungen sowie Zwischenverkauf vorbehalten.
-          </p>
-        </div>
+      <div className="mb-10">
+        <img
+          src={apartment.apartment_number === '1' ? "/ZOS_251106_Visu_3.jpg" : "/ZOS_251106_Visu_1.jpg"}
+          alt={t('apartment.viewAlt')}
+          className="w-full h-auto rounded-2xl shadow-lg"
+        />
       </div>
 
       <div className="space-y-8">

@@ -1,7 +1,7 @@
 import { useEffect, useState, FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Database } from '../lib/database.types';
-import { Building, Home, Upload, Trash2, Users, Settings, Image as ImageIcon } from 'lucide-react';
+import { Building2, DoorOpen, Upload, Trash2, Users, Settings, Image as ImageIcon } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 type Building = Database['public']['Tables']['buildings']['Row'];
@@ -205,7 +205,7 @@ export function AdminDashboard() {
                     onChange={(e) => setUploadType(e.target.value as 'building' | 'apartment')}
                     className="text-[#8D784A]"
                   />
-                  <Building className="w-4 h-4" />
+                  <Building2 className="w-4 h-4" />
                   {t('admin.buildingProgress')}
                 </label>
                 <label className="flex items-center gap-2">
@@ -216,37 +216,62 @@ export function AdminDashboard() {
                     onChange={(e) => setUploadType(e.target.value as 'building' | 'apartment')}
                     className="text-[#8D784A]"
                   />
-                  <Home className="w-4 h-4" />
+                  <DoorOpen className="w-4 h-4" />
                   {t('admin.apartmentRoom')}
                 </label>
               </div>
             </div>
 
-            <div>
-              <label htmlFor="building" className="block text-sm font-medium text-[#8D784A] mb-2">
-                {t('buyer.building')}
-              </label>
-              <select
-                id="building"
-                value={selectedBuilding}
-                onChange={(e) => {
-                  setSelectedBuilding(e.target.value);
-                  setSelectedApartment('');
-                }}
-                className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
-                required
-              >
-                <option value="">{t('admin.selectBuilding')}</option>
-                {buildings.map((building) => (
-                  <option key={building.id} value={building.id}>
-                    {building.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {uploadType === 'building' && (
+              <div>
+                <label htmlFor="building" className="block text-sm font-medium text-[#8D784A] mb-2">
+                  {t('buyer.building')}
+                </label>
+                <select
+                  id="building"
+                  value={selectedBuilding}
+                  onChange={(e) => {
+                    setSelectedBuilding(e.target.value);
+                    setSelectedApartment('');
+                  }}
+                  className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                  required
+                >
+                  <option value="">{t('admin.selectBuilding')}</option>
+                  {buildings.map((building) => (
+                    <option key={building.id} value={building.id}>
+                      {building.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {uploadType === 'apartment' && (
               <>
+                <div>
+                  <label htmlFor="building-apt" className="block text-sm font-medium text-[#8D784A] mb-2">
+                    {t('buyer.building')}
+                  </label>
+                  <select
+                    id="building-apt"
+                    value={selectedBuilding}
+                    onChange={(e) => {
+                      setSelectedBuilding(e.target.value);
+                      setSelectedApartment('');
+                    }}
+                    className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                    required
+                  >
+                    <option value="">{t('admin.selectBuilding')}</option>
+                    {buildings.map((building) => (
+                      <option key={building.id} value={building.id}>
+                        {building.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 <div>
                   <label htmlFor="apartment" className="block text-sm font-medium text-[#8D784A] mb-2">
                     {t('buyer.apartment')}

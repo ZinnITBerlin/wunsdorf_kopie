@@ -119,9 +119,7 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
         </div>
         <div className="bg-[#CCBBA1]/10 border border-[#CCBBA1] rounded-xl p-6">
           <p className="text-xs text-[#8D784A] leading-relaxed">
-            Der abgebildete Grundriss ist lediglich eine symbolhafte, nicht maßstabsgetreue Illustration, die dazu dient, sich einen Eindruck von der Immobilie zu verschaffen.
-            Er kann vom aktuellen Stand der Planung abweichen. Die Möblierung ist nicht Gegenstand des Angebotes. Die Flächenangaben können ebenfalls vom aktuellen Stand abweichen.
-            Maßgeblich sind die Angaben im notariellen Kaufvertrag. Irrtümer und Änderungen sowie Zwischenverkauf vorbehalten.
+            {t('apartment.disclaimer')}
           </p>
         </div>
       </div>

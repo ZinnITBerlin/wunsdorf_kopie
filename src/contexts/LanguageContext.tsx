@@ -90,6 +90,7 @@ const translations = {
     'apartment.backToBuilding': 'Back to Building Progress',
     'apartment.viewAlt': 'Apartment View',
     'apartment.progressAlt': 'Construction progress',
+    'apartment.disclaimer': 'The floor plan shown is merely a symbolic, not to scale illustration intended to provide an impression of the property. It may differ from the current planning status. The furnishings are not part of the offer. The area specifications may also differ from the current status. The information in the notarial purchase contract is decisive. Errors and changes as well as prior sale reserved.',
   },
   de: {
     // Header
@@ -172,6 +173,7 @@ const translations = {
     'apartment.backToBuilding': 'Zurück zum Gebäudefortschritt',
     'apartment.viewAlt': 'Wohnungsansicht',
     'apartment.progressAlt': 'Baufortschritt',
+    'apartment.disclaimer': 'Der abgebildete Grundriss ist lediglich eine symbolhafte, nicht maßstabsgetreue Illustration, die dazu dient, sich einen Eindruck von der Immobilie zu verschaffen. Er kann vom aktuellen Stand der Planung abweichen. Die Möblierung ist nicht Gegenstand des Angebotes. Die Flächenangaben können ebenfalls vom aktuellen Stand abweichen. Maßgeblich sind die Angaben im notariellen Kaufvertrag. Irrtümer und Änderungen sowie Zwischenverkauf vorbehalten.',
   },
 };
 

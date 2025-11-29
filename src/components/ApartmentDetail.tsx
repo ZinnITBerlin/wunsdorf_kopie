@@ -100,30 +100,12 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
         </p>
       </div>
 
-      <div className="mb-10 space-y-6">
-        <div className="grid grid-cols-1 gap-6">
-          <div className="bg-white rounded-2xl shadow-lg p-4 border border-[#CCBBA1]">
-            <img
-              src="/floor_plan.png"
-              alt="Grundriss"
-              className="w-full h-auto rounded-lg"
-            />
-          </div>
-          <div className="bg-white rounded-2xl shadow-lg p-4 border border-[#CCBBA1]">
-            <img
-              src="/floor_plan_table.png"
-              alt="Flächenübersicht"
-              className="w-full h-auto rounded-lg"
-            />
-          </div>
-        </div>
-        <div className="bg-[#CCBBA1]/10 border border-[#CCBBA1] rounded-xl p-6">
-          <p className="text-xs text-[#8D784A] leading-relaxed">
-            Der abgebildete Grundriss ist lediglich eine symbolhafte, nicht maßstabsgetreue Illustration, die dazu dient, sich einen Eindruck von der Immobilie zu verschaffen.
-            Er kann vom aktuellen Stand der Planung abweichen. Die Möblierung ist nicht Gegenstand des Angebotes. Die Flächenangaben können ebenfalls vom aktuellen Stand abweichen.
-            Maßgeblich sind die Angaben im notariellen Kaufvertrag. Irrtümer und Änderungen sowie Zwischenverkauf vorbehalten.
-          </p>
-        </div>
+      <div className="mb-10">
+        <img
+          src={apartment.apartment_number === '1' ? "/ZOS_251106_Visu_3.jpg" : "/ZOS_251106_Visu_1.jpg"}
+          alt={t('apartment.viewAlt')}
+          className="w-full h-auto rounded-2xl shadow-lg"
+        />
       </div>
 
       <div className="space-y-8">

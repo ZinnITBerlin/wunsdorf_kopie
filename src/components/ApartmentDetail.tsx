@@ -94,26 +94,26 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
       </a>
 
       <div className="mb-10">
-        <h1 className="text-4xl font-bold text-[#8D784A] mb-3">{t('buyer.apartment')} {apartment.apartment_number}</h1>
+        <h1 className="text-4xl font-bold text-[#8D784A] mb-3">{t('buyer.apartment')} {apartment.apartment_number} {apartment.apartment_type}</h1>
         <p className="text-lg text-[#8D784A]">
-          {apartment.building.name} • {t('buyer.floor')} {apartment.floor} • {apartment.has_second_bedroom ? '2' : '1'} {t('buyer.bedrooms')}
+          {apartment.building.name} • {t('buyer.floor')} {apartment.floor} • {apartment.wohnflache} m² • {apartment.anzahl_zimmer} {t('buyer.rooms')}
         </p>
       </div>
 
       <div className="mb-10 space-y-6">
-        <div className="grid grid-cols-1 gap-6">
-          <div className="bg-white rounded-2xl shadow-lg p-4 border border-[#CCBBA1]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white rounded-2xl shadow-lg p-6 border border-[#CCBBA1] flex items-center justify-center">
             <img
               src="/floor_plan.png"
               alt="Grundriss"
-              className="w-full h-auto rounded-lg"
+              className="max-w-full h-auto rounded-lg"
             />
           </div>
-          <div className="bg-white rounded-2xl shadow-lg p-4 border border-[#CCBBA1]">
+          <div className="bg-white rounded-2xl shadow-lg p-6 border border-[#CCBBA1] flex items-center justify-center">
             <img
               src="/floor_plan_table.png"
               alt="Flächenübersicht"
-              className="w-full h-auto rounded-lg"
+              className="max-w-full h-auto rounded-lg"
             />
           </div>
         </div>

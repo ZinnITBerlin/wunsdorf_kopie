@@ -1,4 +1,5 @@
-import { User, Shield, Globe } from 'lucide-react';
+import { useState } from 'react';
+import { User, Shield, Globe, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 interface HeaderProps {
@@ -8,6 +9,7 @@ interface HeaderProps {
 
 export function Header({ viewMode, onViewModeChange }: HeaderProps) {
   const { language, setLanguage, t } = useLanguage();
+  const [isLangOpen, setIsLangOpen] = useState(false);
 
   return (
     <header className="bg-white shadow-sm border-b border-[#CCBBA1]">
@@ -22,28 +24,45 @@ export function Header({ viewMode, onViewModeChange }: HeaderProps) {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-3 py-2 bg-[#CCBBA1]/20 rounded-lg">
-              <Globe className="w-4 h-4 text-[#8D784A]" />
+            <div className="relative">
               <button
-                onClick={() => setLanguage('de')}
-                className={`px-2 py-1 rounded text-sm font-medium transition-all ${
-                  language === 'de'
-                    ? 'bg-[#8D784A] text-[#FEFEFE]'
-                    : 'text-[#8D784A] hover:bg-[#CCBBA1]/30'
-                }`}
+                onClick={() => setIsLangOpen(!isLangOpen)}
+                className="flex items-center gap-2 px-4 py-2.5 bg-[#CCBBA1]/20 rounded-lg hover:bg-[#CCBBA1]/30 transition-all"
               >
-                DE
+                <Globe className="w-4 h-4 text-[#8D784A]" />
+                <span className="text-sm font-medium text-[#8D784A]">{language.toUpperCase()}</span>
+                <ChevronDown className={`w-4 h-4 text-[#8D784A] transition-transform ${isLangOpen ? 'rotate-180' : ''}`} />
               </button>
-              <button
-                onClick={() => setLanguage('en')}
-                className={`px-2 py-1 rounded text-sm font-medium transition-all ${
-                  language === 'en'
-                    ? 'bg-[#8D784A] text-[#FEFEFE]'
-                    : 'text-[#8D784A] hover:bg-[#CCBBA1]/30'
-                }`}
-              >
-                EN
-              </button>
+              {isLangOpen && (
+                <div className="absolute top-full mt-2 right-0 bg-white border border-[#CCBBA1] rounded-lg shadow-lg overflow-hidden z-50">
+                  <button
+                    onClick={() => {
+                      setLanguage('de');
+                      setIsLangOpen(false);
+                    }}
+                    className={`w-full px-6 py-3 text-left text-sm font-medium transition-colors ${
+                      language === 'de'
+                        ? 'bg-[#8D784A] text-[#FEFEFE]'
+                        : 'text-[#8D784A] hover:bg-[#CCBBA1]/10'
+                    }`}
+                  >
+                    Deutsch
+                  </button>
+                  <button
+                    onClick={() => {
+                      setLanguage('en');
+                      setIsLangOpen(false);
+                    }}
+                    className={`w-full px-6 py-3 text-left text-sm font-medium transition-colors ${
+                      language === 'en'
+                        ? 'bg-[#8D784A] text-[#FEFEFE]'
+                        : 'text-[#8D784A] hover:bg-[#CCBBA1]/10'
+                    }`}
+                  >
+                    English
+                  </button>
+                </div>
+              )}
             </div>
             <button
               onClick={() => onViewModeChange('buyer')}

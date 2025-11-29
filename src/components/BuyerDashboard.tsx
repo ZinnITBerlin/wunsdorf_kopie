@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Database } from '../lib/database.types';
-import { Building, Home, ChevronRight, Layers } from 'lucide-react';
+import { Building2, Home, ChevronRight, LayoutGrid } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 type Apartment = Database['public']['Tables']['apartments']['Row'];
@@ -78,7 +78,7 @@ export function BuyerDashboard() {
           <div className="p-8">
             <div className="flex items-start justify-between mb-6">
               <div className="w-16 h-16 bg-gradient-to-br from-[#8D784A] to-[#6d5e3a] rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-                <Building className="w-8 h-8 text-[#FEFEFE]" />
+                <Building2 className="w-8 h-8 text-[#FEFEFE]" />
               </div>
               <ChevronRight className="w-6 h-6 text-[#CCBBA1] group-hover:text-[#8D784A] group-hover:translate-x-1 transition-all duration-300" />
             </div>
@@ -108,12 +108,12 @@ export function BuyerDashboard() {
             </h2>
             <div className="space-y-2 mb-6">
               <div className="flex items-center gap-2 text-[#FEFEFE]/80">
-                <Layers className="w-4 h-4" />
+                <LayoutGrid className="w-4 h-4" />
                 <span>{t('buyer.floor')} {apartment.floor}</span>
               </div>
               <div className="flex items-center gap-2 text-[#FEFEFE]/80">
                 <Home className="w-4 h-4" />
-                <span>{apartment.has_second_bedroom ? '2' : '1'} {t('buyer.bedrooms')}</span>
+                <span>{apartment.wohnflache} m² • {apartment.anzahl_zimmer} {t('buyer.rooms')}</span>
               </div>
             </div>
             <div className="flex items-center gap-2 text-[#FEFEFE] font-semibold">
@@ -130,7 +130,7 @@ export function BuyerDashboard() {
           <div className="group p-6 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-xl border border-[#CCBBA1] hover:shadow-md transition-all duration-200">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 bg-[#8D784A]/10 rounded-lg flex items-center justify-center">
-                <Building className="w-5 h-5 text-[#8D784A]" />
+                <Building2 className="w-5 h-5 text-[#8D784A]" />
               </div>
               <p className="text-sm font-medium text-[#8D784A]">{t('buyer.building')}</p>
             </div>
@@ -148,7 +148,7 @@ export function BuyerDashboard() {
           <div className="group p-6 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-xl border border-[#CCBBA1] hover:shadow-md transition-all duration-200">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 bg-[#8D784A]/10 rounded-lg flex items-center justify-center">
-                <Layers className="w-5 h-5 text-[#8D784A]" />
+                <LayoutGrid className="w-5 h-5 text-[#8D784A]" />
               </div>
               <p className="text-sm font-medium text-[#8D784A]">{t('buyer.floor')}</p>
             </div>
@@ -159,10 +159,10 @@ export function BuyerDashboard() {
               <div className="w-10 h-10 bg-[#8D784A]/10 rounded-lg flex items-center justify-center">
                 <Home className="w-5 h-5 text-[#8D784A]" />
               </div>
-              <p className="text-sm font-medium text-[#8D784A]">{t('buyer.bedrooms')}</p>
+              <p className="text-sm font-medium text-[#8D784A]">{t('buyer.area')}</p>
             </div>
             <p className="text-xl font-bold text-[#8D784A]">
-              {apartment.has_second_bedroom ? '2' : '1'}
+              {apartment.wohnflache} m²
             </p>
           </div>
         </div>

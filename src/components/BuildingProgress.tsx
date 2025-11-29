@@ -4,7 +4,7 @@ import type { Database } from '../lib/database.types';
 import { ArrowLeft, Calendar, Image as ImageIcon, X } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
-type BuildingType = Database['public']['Tables']['buildings']['Row'];
+type Building = Database['public']['Tables']['buildings']['Row'];
 type Photo = Database['public']['Tables']['photos']['Row'];
 
 interface BuildingProgressProps {
@@ -13,7 +13,7 @@ interface BuildingProgressProps {
 
 export function BuildingProgress({ buildingId }: BuildingProgressProps) {
   const { t, language } = useLanguage();
-  const [building, setBuilding] = useState<BuildingType | null>(null);
+  const [building, setBuilding] = useState<Building | null>(null);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);

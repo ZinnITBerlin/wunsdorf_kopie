@@ -1,23 +1,23 @@
 import { useEffect, useState, FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Database } from '../lib/database.types';
-import { Building2, Home, Upload, Trash2, Users, Settings, Image as ImageIcon } from 'lucide-react';
+import { Building, Home, Upload, Trash2, Users, Settings, Image as ImageIcon } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
-type BuildingType = Database['public']['Tables']['buildings']['Row'];
+type Building = Database['public']['Tables']['buildings']['Row'];
 type Apartment = Database['public']['Tables']['apartments']['Row'];
 type RoomCategory = Database['public']['Tables']['room_categories']['Row'];
 type Photo = Database['public']['Tables']['photos']['Row'];
 type Profile = Database['public']['Tables']['profiles']['Row'];
 
 interface ApartmentWithBuilding extends Apartment {
-  building: BuildingType;
+  building: Building;
 }
 
 export function AdminDashboard() {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'upload' | 'manage' | 'users'>('upload');
-  const [buildings, setBuildings] = useState<BuildingType[]>([]);
+  const [buildings, setBuildings] = useState<Building[]>([]);
   const [apartments, setApartments] = useState<ApartmentWithBuilding[]>([]);
   const [roomCategories, setRoomCategories] = useState<RoomCategory[]>([]);
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -205,7 +205,7 @@ export function AdminDashboard() {
                     onChange={(e) => setUploadType(e.target.value as 'building' | 'apartment')}
                     className="text-[#8D784A]"
                   />
-                  <Building2 className="w-4 h-4" />
+                  <Building className="w-4 h-4" />
                   {t('admin.buildingProgress')}
                 </label>
                 <label className="flex items-center gap-2">

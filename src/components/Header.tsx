@@ -1,6 +1,5 @@
-import { User, Shield, Globe, ChevronDown } from 'lucide-react';
+import { User, Shield, Globe } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { useState } from 'react';
 
 interface HeaderProps {
   viewMode: 'buyer' | 'admin';
@@ -9,7 +8,6 @@ interface HeaderProps {
 
 export function Header({ viewMode, onViewModeChange }: HeaderProps) {
   const { language, setLanguage, t } = useLanguage();
-  const [languageDropdownOpen, setLanguageDropdownOpen] = useState(false);
 
   return (
     <header className="bg-white shadow-sm border-b border-[#CCBBA1]">
@@ -24,51 +22,28 @@ export function Header({ viewMode, onViewModeChange }: HeaderProps) {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="relative">
+            <div className="flex items-center gap-2 px-3 py-2 bg-[#CCBBA1]/20 rounded-lg">
+              <Globe className="w-4 h-4 text-[#8D784A]" />
               <button
-                onClick={() => setLanguageDropdownOpen(!languageDropdownOpen)}
-                className="flex items-center gap-2 px-4 py-2.5 bg-[#CCBBA1]/20 rounded-lg hover:bg-[#CCBBA1]/30 transition-all"
+                onClick={() => setLanguage('de')}
+                className={`px-2 py-1 rounded text-sm font-medium transition-all ${
+                  language === 'de'
+                    ? 'bg-[#8D784A] text-[#FEFEFE]'
+                    : 'text-[#8D784A] hover:bg-[#CCBBA1]/30'
+                }`}
               >
-                <Globe className="w-4 h-4 text-[#8D784A]" />
-                <span className="text-sm font-medium text-[#8D784A] uppercase">{language}</span>
-                <ChevronDown className={`w-4 h-4 text-[#8D784A] transition-transform ${languageDropdownOpen ? 'rotate-180' : ''}`} />
+                DE
               </button>
-              {languageDropdownOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-10"
-                    onClick={() => setLanguageDropdownOpen(false)}
-                  />
-                  <div className="absolute right-0 mt-2 w-40 bg-white rounded-lg shadow-lg border border-[#CCBBA1] overflow-hidden z-20">
-                    <button
-                      onClick={() => {
-                        setLanguage('de');
-                        setLanguageDropdownOpen(false);
-                      }}
-                      className={`w-full px-4 py-3 text-left text-sm transition-colors ${
-                        language === 'de'
-                          ? 'bg-[#8D784A] text-white font-medium'
-                          : 'text-[#8D784A] hover:bg-[#CCBBA1]/20'
-                      }`}
-                    >
-                      Deutsch (DE)
-                    </button>
-                    <button
-                      onClick={() => {
-                        setLanguage('en');
-                        setLanguageDropdownOpen(false);
-                      }}
-                      className={`w-full px-4 py-3 text-left text-sm transition-colors ${
-                        language === 'en'
-                          ? 'bg-[#8D784A] text-white font-medium'
-                          : 'text-[#8D784A] hover:bg-[#CCBBA1]/20'
-                      }`}
-                    >
-                      English (EN)
-                    </button>
-                  </div>
-                </>
-              )}
+              <button
+                onClick={() => setLanguage('en')}
+                className={`px-2 py-1 rounded text-sm font-medium transition-all ${
+                  language === 'en'
+                    ? 'bg-[#8D784A] text-[#FEFEFE]'
+                    : 'text-[#8D784A] hover:bg-[#CCBBA1]/30'
+                }`}
+              >
+                EN
+              </button>
             </div>
             <button
               onClick={() => onViewModeChange('buyer')}

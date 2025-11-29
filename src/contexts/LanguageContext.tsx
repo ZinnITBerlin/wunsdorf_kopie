@@ -90,7 +90,7 @@ const translations = {
     'apartment.backToBuilding': 'Back to Building Progress',
     'apartment.viewAlt': 'Apartment View',
     'apartment.progressAlt': 'Construction progress',
-    'apartment.disclaimer': 'The floor plan shown is merely a symbolic, not to scale illustration intended to provide an impression of the property. It may differ from the current planning status. The furnishings are not part of the offer. The area specifications may also differ from the current status. The information in the notarial purchase contract is decisive. Errors and changes as well as prior sale reserved.',
+    'apartment.disclaimer': 'The floor plan is a symbolic, not-to-scale illustration provided solely to give a general impression of the property. It may differ from the current planning status. The shown furnishings are not included in the offer. Stated areas may vary from the actual conditions. The notarial purchase contract is exclusively binding. Subject to errors, modifications, and prior sale.',
   },
   de: {
     // Header
@@ -180,14 +180,22 @@ const translations = {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>('de');
+  const [language, setLanguage] = useState<Language>(() => {
+    const saved = localStorage.getItem('language');
+    return (saved === 'en' || saved === 'de') ? saved : 'de';
+  });
+
+  const handleSetLanguage = (lang: Language) => {
+    setLanguage(lang);
+    localStorage.setItem('language', lang);
+  };
 
   const t = (key: string): string => {
     return translations[language][key as keyof typeof translations.en] || key;
   };
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setLanguage: handleSetLanguage, t }}>
       {children}
     </LanguageContext.Provider>
   );

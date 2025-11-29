@@ -101,20 +101,22 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
       </div>
 
       <div className="mb-10 space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white rounded-2xl shadow-lg p-6 border border-[#CCBBA1] flex items-center justify-center">
-            <img
-              src="/floor_plan.png"
-              alt="Grundriss"
-              className="max-w-full h-auto rounded-lg"
-            />
-          </div>
-          <div className="bg-white rounded-2xl shadow-lg p-6 border border-[#CCBBA1] flex items-center justify-center">
-            <img
-              src="/floor_plan_table.png"
-              alt="Flächenübersicht"
-              className="max-w-full h-auto rounded-lg"
-            />
+        <div className="bg-white rounded-2xl shadow-lg p-8 border border-[#CCBBA1]">
+          <div className="max-w-2xl mx-auto space-y-6">
+            <div className="flex justify-center">
+              <img
+                src="/Screenshot 2025-11-29 at 15.54.38.png"
+                alt="Grundriss"
+                className="w-full max-w-md h-auto rounded-lg"
+              />
+            </div>
+            <div className="flex justify-center">
+              <img
+                src="/Screenshot 2025-11-29 at 15.54.48.png"
+                alt="Flächenübersicht"
+                className="w-full max-w-2xl h-auto rounded-lg"
+              />
+            </div>
           </div>
         </div>
         <div className="bg-[#CCBBA1]/10 border border-[#CCBBA1] rounded-xl p-6">

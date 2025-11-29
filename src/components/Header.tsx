@@ -17,7 +17,7 @@ export function Header({ viewMode, onViewModeChange }: HeaderProps) {
         <div className="flex items-center justify-between h-20">
           <div className="flex items-center gap-4">
             <img
-              src="/ZOS_210326_Logo.jpg"
+              src="/ZOS_210326_Logo.png"
               alt="Wünsdorf Green Living Apartments"
               className="h-16 w-auto"
             />

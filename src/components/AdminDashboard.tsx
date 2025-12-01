@@ -1,7 +1,7 @@
 import { useEffect, useState, FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Database } from '../lib/database.types';
-import { Building2, DoorOpen, Upload, Trash2, Users, Settings, Image as ImageIcon } from 'lucide-react';
+import { Building2, DoorOpen, Upload, Trash2, Users, Settings, Image as ImageIcon, UserPlus, X } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 type Building = Database['public']['Tables']['buildings']['Row'];
@@ -14,6 +14,10 @@ interface ApartmentWithBuilding extends Apartment {
   building: Building;
 }
 
+interface UserWithApartments extends Profile {
+  apartments?: ApartmentWithBuilding[];
+}
+
 export function AdminDashboard() {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'upload' | 'manage' | 'users'>('upload');
@@ -21,7 +25,7 @@ export function AdminDashboard() {
   const [apartments, setApartments] = useState<ApartmentWithBuilding[]>([]);
   const [roomCategories, setRoomCategories] = useState<RoomCategory[]>([]);
   const [photos, setPhotos] = useState<Photo[]>([]);
-  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [profiles, setProfiles] = useState<UserWithApartments[]>([]);
 
   const [selectedBuilding, setSelectedBuilding] = useState<string>('');
   const [selectedApartment, setSelectedApartment] = useState<string>('');
@@ -29,6 +33,14 @@ export function AdminDashboard() {
   const [uploadType, setUploadType] = useState<'building' | 'apartment'>('building');
   const [caption, setCaption] = useState('');
   const [uploading, setUploading] = useState(false);
+
+  const [showAddUser, setShowAddUser] = useState(false);
+  const [newUserEmail, setNewUserEmail] = useState('');
+  const [newUserName, setNewUserName] = useState('');
+  const [newUserPassword, setNewUserPassword] = useState('');
+  const [newUserRole, setNewUserRole] = useState<'buyer' | 'viewer' | 'admin'>('buyer');
+  const [selectedApartments, setSelectedApartments] = useState<string[]>([]);
+  const [creatingUser, setCreatingUser] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -47,7 +59,25 @@ export function AdminDashboard() {
     if (apartmentsRes.data) setApartments(apartmentsRes.data as ApartmentWithBuilding[]);
     if (roomsRes.data) setRoomCategories(roomsRes.data);
     if (photosRes.data) setPhotos(photosRes.data);
-    if (profilesRes.data) setProfiles(profilesRes.data);
+
+    if (profilesRes.data) {
+      const profilesWithApartments = await Promise.all(
+        profilesRes.data.map(async (profile) => {
+          const { data: userApts } = await supabase
+            .from('user_apartments')
+            .select('apartment_id')
+            .eq('user_id', profile.id);
+
+          if (userApts && apartmentsRes.data) {
+            const aptIds = userApts.map(ua => ua.apartment_id);
+            const apts = (apartmentsRes.data as ApartmentWithBuilding[]).filter(a => aptIds.includes(a.id));
+            return { ...profile, apartments: apts };
+          }
+          return { ...profile, apartments: [] };
+        })
+      );
+      setProfiles(profilesWithApartments);
+    }
   };
 
   const handleFileUpload = async (e: FormEvent<HTMLFormElement>) => {
@@ -87,9 +117,15 @@ export function AdminDashboard() {
 
         const { error: uploadError } = await supabase.storage
           .from('construction-photos')
-          .upload(filePath, file);
+          .upload(filePath, file, {
+            cacheControl: '3600',
+            upsert: false
+          });
 
-        if (uploadError) throw uploadError;
+        if (uploadError) {
+          console.error('Upload error:', uploadError);
+          throw uploadError;
+        }
 
         const { data: urlData } = supabase.storage.from('construction-photos').getPublicUrl(filePath);
 
@@ -105,16 +141,19 @@ export function AdminDashboard() {
 
         const { error: insertError } = await supabase.from('photos').insert(photoData);
 
-        if (insertError) throw insertError;
+        if (insertError) {
+          console.error('Insert error:', insertError);
+          throw insertError;
+        }
       }
 
-      alert(`${t('admin.uploadSuccess')} ${files.length} photo${files.length > 1 ? 's' : ''}`);
+      alert(`Successfully uploaded ${files.length} photo${files.length > 1 ? 's' : ''}!`);
       setCaption('');
       (e.target as HTMLFormElement).reset();
       fetchData();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Upload error:', error);
-      alert(t('admin.uploadError'));
+      alert(`Upload failed: ${error.message || 'Unknown error'}`);
     } finally {
       setUploading(false);
     }
@@ -140,6 +179,74 @@ export function AdminDashboard() {
 
     alert(t('admin.deleteSuccess'));
     fetchData();
+  };
+
+  const handleCreateUser = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setCreatingUser(true);
+
+    try {
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: newUserEmail,
+        password: newUserPassword,
+        options: {
+          data: {
+            full_name: newUserName,
+            role: newUserRole,
+          }
+        }
+      });
+
+      if (authError) throw authError;
+
+      if (authData.user) {
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .upsert({
+            id: authData.user.id,
+            email: newUserEmail,
+            full_name: newUserName,
+            role: newUserRole,
+          });
+
+        if (profileError) throw profileError;
+
+        if (selectedApartments.length > 0) {
+          const assignments = selectedApartments.map(aptId => ({
+            user_id: authData.user.id,
+            apartment_id: aptId,
+          }));
+
+          const { error: assignError } = await supabase
+            .from('user_apartments')
+            .insert(assignments);
+
+          if (assignError) throw assignError;
+        }
+
+        alert('User created successfully!');
+        setShowAddUser(false);
+        setNewUserEmail('');
+        setNewUserName('');
+        setNewUserPassword('');
+        setNewUserRole('buyer');
+        setSelectedApartments([]);
+        fetchData();
+      }
+    } catch (error: any) {
+      console.error('Create user error:', error);
+      alert(`Failed to create user: ${error.message || 'Unknown error'}`);
+    } finally {
+      setCreatingUser(false);
+    }
+  };
+
+  const handleToggleApartment = (aptId: string) => {
+    setSelectedApartments(prev =>
+      prev.includes(aptId)
+        ? prev.filter(id => id !== aptId)
+        : [...prev, aptId]
+    );
   };
 
   const filteredApartments = selectedBuilding
@@ -400,10 +507,105 @@ export function AdminDashboard() {
         <div className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] p-8">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-2xl font-bold text-[#8D784A]">{t('admin.users')}</h2>
-            <div className="px-4 py-2 bg-[#8D784A]/10 rounded-full">
-              <p className="text-sm font-semibold text-[#8D784A]">{profiles.length} user{profiles.length !== 1 ? 's' : ''}</p>
+            <div className="flex items-center gap-4">
+              <div className="px-4 py-2 bg-[#8D784A]/10 rounded-full">
+                <p className="text-sm font-semibold text-[#8D784A]">{profiles.length} user{profiles.length !== 1 ? 's' : ''}</p>
+              </div>
+              <button
+                onClick={() => setShowAddUser(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-[#8D784A] text-[#FEFEFE] rounded-lg hover:bg-[#6d5e3a] transition-colors"
+              >
+                <UserPlus className="w-4 h-4" />
+                Add User
+              </button>
             </div>
           </div>
+
+          {showAddUser && (
+            <div className="mb-8 p-6 bg-[#CCBBA1]/10 border border-[#CCBBA1] rounded-xl">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-bold text-[#8D784A]">Create New User</h3>
+                <button
+                  onClick={() => setShowAddUser(false)}
+                  className="p-1 hover:bg-[#CCBBA1]/20 rounded"
+                >
+                  <X className="w-5 h-5 text-[#8D784A]" />
+                </button>
+              </div>
+              <form onSubmit={handleCreateUser} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-[#8D784A] mb-1">Full Name</label>
+                  <input
+                    type="text"
+                    value={newUserName}
+                    onChange={(e) => setNewUserName(e.target.value)}
+                    required
+                    className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-[#8D784A] mb-1">Email</label>
+                  <input
+                    type="email"
+                    value={newUserEmail}
+                    onChange={(e) => setNewUserEmail(e.target.value)}
+                    required
+                    className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-[#8D784A] mb-1">Password</label>
+                  <input
+                    type="password"
+                    value={newUserPassword}
+                    onChange={(e) => setNewUserPassword(e.target.value)}
+                    required
+                    minLength={6}
+                    className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-[#8D784A] mb-1">Role</label>
+                  <select
+                    value={newUserRole}
+                    onChange={(e) => setNewUserRole(e.target.value as 'buyer' | 'viewer' | 'admin')}
+                    className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                  >
+                    <option value="buyer">Buyer</option>
+                    <option value="viewer">Master Viewer</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                {newUserRole === 'buyer' && (
+                  <div>
+                    <label className="block text-sm font-medium text-[#8D784A] mb-2">Assign Apartments</label>
+                    <div className="max-h-60 overflow-y-auto border border-[#CCBBA1] rounded-lg p-3 space-y-2">
+                      {apartments.map((apt) => (
+                        <label key={apt.id} className="flex items-center gap-2 p-2 hover:bg-[#CCBBA1]/10 rounded cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={selectedApartments.includes(apt.id)}
+                            onChange={() => handleToggleApartment(apt.id)}
+                            className="text-[#8D784A]"
+                          />
+                          <span className="text-sm text-[#8D784A]">
+                            {apt.building.name} - Apartment {apt.apartment_number} (Floor {apt.floor})
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <button
+                  type="submit"
+                  disabled={creatingUser}
+                  className="w-full bg-[#8D784A] text-[#FEFEFE] py-3 rounded-lg font-semibold hover:bg-[#6d5e3a] transition-colors disabled:opacity-50"
+                >
+                  {creatingUser ? 'Creating...' : 'Create User'}
+                </button>
+              </form>
+            </div>
+          )}
 
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -412,6 +614,7 @@ export function AdminDashboard() {
                   <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.name')}</th>
                   <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.email')}</th>
                   <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.role')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Apartments</th>
                   <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.created')}</th>
                 </tr>
               </thead>
@@ -423,13 +626,20 @@ export function AdminDashboard() {
                     <td className="px-4 py-3 text-sm">
                       <span
                         className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          profile.role === 'admin'
+                          profile.role === 'admin' || profile.role === 'super_admin'
                             ? 'bg-[#8D784A] text-[#FEFEFE]'
+                            : profile.role === 'viewer'
+                            ? 'bg-blue-100 text-blue-700'
                             : 'bg-[#CCBBA1] text-[#8D784A]'
                         }`}
                       >
                         {profile.role}
                       </span>
+                    </td>
+                    <td className="px-4 py-3 text-sm text-[#8D784A]">
+                      {profile.apartments && profile.apartments.length > 0
+                        ? profile.apartments.map(a => `#${a.apartment_number}`).join(', ')
+                        : '-'}
                     </td>
                     <td className="px-4 py-3 text-sm text-[#8D784A]">
                       {new Date(profile.created_at).toLocaleDateString()}

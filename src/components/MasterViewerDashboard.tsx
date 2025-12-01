@@ -1,0 +1,232 @@
+import { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
+import type { Database } from '../lib/database.types';
+import { Building2, DoorOpen, Users, Image as ImageIcon } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
+
+type Building = Database['public']['Tables']['buildings']['Row'];
+type Apartment = Database['public']['Tables']['apartments']['Row'];
+type Photo = Database['public']['Tables']['photos']['Row'];
+type Profile = Database['public']['Tables']['profiles']['Row'];
+
+interface ApartmentWithBuilding extends Apartment {
+  building: Building;
+}
+
+export function MasterViewerDashboard() {
+  const { t } = useLanguage();
+  const [activeTab, setActiveTab] = useState<'buildings' | 'apartments' | 'users'>('buildings');
+  const [buildings, setBuildings] = useState<Building[]>([]);
+  const [apartments, setApartments] = useState<ApartmentWithBuilding[]>([]);
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    const [buildingsRes, apartmentsRes, photosRes, profilesRes] = await Promise.all([
+      supabase.from('buildings').select('*').order('display_order'),
+      supabase.from('apartments').select('*, building:buildings(*)').order('apartment_number'),
+      supabase.from('photos').select('*').order('upload_date', { ascending: false }),
+      supabase.from('profiles').select('*').order('created_at', { ascending: false }),
+    ]);
+
+    if (buildingsRes.data) setBuildings(buildingsRes.data);
+    if (apartmentsRes.data) setApartments(apartmentsRes.data as ApartmentWithBuilding[]);
+    if (photosRes.data) setPhotos(photosRes.data);
+    if (profilesRes.data) setProfiles(profilesRes.data);
+    setLoading(false);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-[#8D784A] border-t-transparent"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="mb-10">
+        <h1 className="text-4xl font-bold text-[#8D784A] mb-3">Master Viewer Dashboard</h1>
+        <p className="text-lg text-[#8D784A]">View all project data and progress</p>
+      </div>
+
+      <div className="flex gap-2 mb-8 bg-white rounded-xl p-2 shadow-sm border border-[#CCBBA1]">
+        <button
+          onClick={() => setActiveTab('buildings')}
+          className={`flex items-center gap-2 px-6 py-3 font-medium transition-all duration-200 rounded-lg ${
+            activeTab === 'buildings'
+              ? 'bg-[#8D784A] text-[#FEFEFE] shadow-md'
+              : 'text-[#8D784A] hover:bg-[#CCBBA1]/10'
+          }`}
+        >
+          <Building2 className="w-5 h-5" />
+          <span className="hidden sm:inline">Buildings</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('apartments')}
+          className={`flex items-center gap-2 px-6 py-3 font-medium transition-all duration-200 rounded-lg ${
+            activeTab === 'apartments'
+              ? 'bg-[#8D784A] text-[#FEFEFE] shadow-md'
+              : 'text-[#8D784A] hover:bg-[#CCBBA1]/10'
+          }`}
+        >
+          <DoorOpen className="w-5 h-5" />
+          <span className="hidden sm:inline">Apartments</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('users')}
+          className={`flex items-center gap-2 px-6 py-3 font-medium transition-all duration-200 rounded-lg ${
+            activeTab === 'users'
+              ? 'bg-[#8D784A] text-[#FEFEFE] shadow-md'
+              : 'text-[#8D784A] hover:bg-[#CCBBA1]/10'
+          }`}
+        >
+          <Users className="w-5 h-5" />
+          <span className="hidden sm:inline">Users</span>
+        </button>
+      </div>
+
+      {activeTab === 'buildings' && (
+        <div className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] p-8">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-2xl font-bold text-[#8D784A]">Buildings & Photos</h2>
+            <div className="px-4 py-2 bg-[#8D784A]/10 rounded-full">
+              <p className="text-sm font-semibold text-[#8D784A]">{photos.length} photo{photos.length !== 1 ? 's' : ''}</p>
+            </div>
+          </div>
+
+          <div className="space-y-8">
+            {buildings.map((building) => {
+              const buildingPhotos = photos.filter(p => p.building_id === building.id);
+              return (
+                <div key={building.id} className="border border-[#CCBBA1] rounded-xl p-6">
+                  <h3 className="text-xl font-bold text-[#8D784A] mb-4">{building.name}</h3>
+                  {building.description && (
+                    <p className="text-[#8D784A] mb-4">{building.description}</p>
+                  )}
+                  {buildingPhotos.length > 0 ? (
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {buildingPhotos.map((photo) => (
+                        <div key={photo.id} className="bg-[#CCBBA1]/10 rounded-lg overflow-hidden">
+                          <div className="aspect-[4/3] bg-[#CCBBA1]/20">
+                            <img src={photo.file_url} alt={photo.caption} className="w-full h-full object-cover" />
+                          </div>
+                          {photo.caption && (
+                            <div className="p-3">
+                              <p className="text-sm text-[#8D784A]">{photo.caption}</p>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="bg-[#CCBBA1]/10 rounded-lg p-6 text-center">
+                      <ImageIcon className="w-8 h-8 text-[#8D784A] mx-auto mb-2" />
+                      <p className="text-sm text-[#8D784A]">No photos yet</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'apartments' && (
+        <div className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] p-8">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-2xl font-bold text-[#8D784A]">Apartments</h2>
+            <div className="px-4 py-2 bg-[#8D784A]/10 rounded-full">
+              <p className="text-sm font-semibold text-[#8D784A]">{apartments.length} apartment{apartments.length !== 1 ? 's' : ''}</p>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-[#CCBBA1]/10 border-b border-[#CCBBA1]">
+                <tr>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Building</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Number</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Floor</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Rooms</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Area</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#CCBBA1]">
+                {apartments.map((apt) => (
+                  <tr key={apt.id} className="hover:bg-[#CCBBA1]/10">
+                    <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.building.name}</td>
+                    <td className="px-4 py-3 text-sm text-[#8D784A] font-semibold">{apt.apartment_number}</td>
+                    <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.etage}</td>
+                    <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.anzahl_zimmer}</td>
+                    <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.wohnflache} m²</td>
+                    <td className="px-4 py-3 text-sm">
+                      <span className="px-2 py-1 rounded-full text-xs font-medium bg-[#CCBBA1] text-[#8D784A]">
+                        {apt.status || 'Available'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'users' && (
+        <div className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] p-8">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-2xl font-bold text-[#8D784A]">Users</h2>
+            <div className="px-4 py-2 bg-[#8D784A]/10 rounded-full">
+              <p className="text-sm font-semibold text-[#8D784A]">{profiles.length} user{profiles.length !== 1 ? 's' : ''}</p>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-[#CCBBA1]/10 border-b border-[#CCBBA1]">
+                <tr>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Name</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Email</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Role</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Created</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#CCBBA1]">
+                {profiles.map((profile) => (
+                  <tr key={profile.id} className="hover:bg-[#CCBBA1]/10">
+                    <td className="px-4 py-3 text-sm text-[#8D784A]">{profile.full_name}</td>
+                    <td className="px-4 py-3 text-sm text-[#8D784A]">{profile.email}</td>
+                    <td className="px-4 py-3 text-sm">
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs font-medium ${
+                          profile.role === 'admin' || profile.role === 'super_admin'
+                            ? 'bg-[#8D784A] text-[#FEFEFE]'
+                            : profile.role === 'viewer'
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'bg-[#CCBBA1] text-[#8D784A]'
+                        }`}
+                      >
+                        {profile.role}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-sm text-[#8D784A]">
+                      {new Date(profile.created_at).toLocaleDateString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

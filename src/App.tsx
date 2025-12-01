@@ -3,6 +3,7 @@ import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { BuyerDashboard } from './components/BuyerDashboard';
 import { AdminDashboard } from './components/AdminDashboard';
+import { MasterViewerDashboard } from './components/MasterViewerDashboard';
 import { BuildingProgress } from './components/BuildingProgress';
 import { ApartmentDetail } from './components/ApartmentDetail';
 import { LanguageProvider } from './contexts/LanguageContext';
@@ -12,7 +13,7 @@ function App() {
     page: 'dashboard' | 'building' | 'apartment';
     id?: string;
   }>({ page: 'dashboard' });
-  const [viewMode, setViewMode] = useState<'buyer' | 'admin'>('buyer');
+  const [viewMode, setViewMode] = useState<'buyer' | 'admin' | 'viewer'>('buyer');
 
   useEffect(() => {
     const handleNavigation = () => {
@@ -49,6 +50,8 @@ function App() {
         <main>
           {viewMode === 'admin' ? (
             <AdminDashboard />
+          ) : viewMode === 'viewer' ? (
+            <MasterViewerDashboard />
           ) : (
             <>
               {currentPage.page === 'dashboard' && <BuyerDashboard />}

@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { User, Shield, Globe, ChevronDown } from 'lucide-react';
+import { User, Shield, Globe, ChevronDown, Eye } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 interface HeaderProps {
-  viewMode: 'buyer' | 'admin';
-  onViewModeChange: (mode: 'buyer' | 'admin') => void;
+  viewMode: 'buyer' | 'admin' | 'viewer';
+  onViewModeChange: (mode: 'buyer' | 'admin' | 'viewer') => void;
 }
 
 export function Header({ viewMode, onViewModeChange }: HeaderProps) {
@@ -74,6 +74,17 @@ export function Header({ viewMode, onViewModeChange }: HeaderProps) {
             >
               <User className="w-4 h-4" />
               <span className="hidden sm:inline">{t('header.buyer')}</span>
+            </button>
+            <button
+              onClick={() => onViewModeChange('viewer')}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-all duration-200 ${
+                viewMode === 'viewer'
+                  ? 'bg-[#8D784A] text-[#FEFEFE] shadow-md'
+                  : 'text-[#8D784A] hover:bg-[#CCBBA1]/20 border border-[#CCBBA1]'
+              }`}
+            >
+              <Eye className="w-4 h-4" />
+              <span className="hidden sm:inline">Viewer</span>
             </button>
             <button
               onClick={() => onViewModeChange('admin')}

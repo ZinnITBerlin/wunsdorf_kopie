@@ -40,6 +40,7 @@ export function AdminDashboard() {
   const [newUserPassword, setNewUserPassword] = useState('');
   const [newUserRole, setNewUserRole] = useState<'buyer' | 'viewer' | 'admin'>('buyer');
   const [selectedApartments, setSelectedApartments] = useState<string[]>([]);
+  const [selectedBuildingForUser, setSelectedBuildingForUser] = useState<string>('');
   const [creatingUser, setCreatingUser] = useState(false);
 
   useEffect(() => {
@@ -231,6 +232,7 @@ export function AdminDashboard() {
         setNewUserPassword('');
         setNewUserRole('buyer');
         setSelectedApartments([]);
+        setSelectedBuildingForUser('');
         fetchData();
       }
     } catch (error: any) {
@@ -577,23 +579,47 @@ export function AdminDashboard() {
                   </select>
                 </div>
                 {newUserRole === 'buyer' && (
-                  <div>
-                    <label className="block text-sm font-medium text-[#8D784A] mb-2">Assign Apartments</label>
-                    <div className="max-h-60 overflow-y-auto border border-[#CCBBA1] rounded-lg p-3 space-y-2">
-                      {apartments.map((apt) => (
-                        <label key={apt.id} className="flex items-center gap-2 p-2 hover:bg-[#CCBBA1]/10 rounded cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={selectedApartments.includes(apt.id)}
-                            onChange={() => handleToggleApartment(apt.id)}
-                            className="text-[#8D784A]"
-                          />
-                          <span className="text-sm text-[#8D784A]">
-                            {apt.building.name} - Apartment {apt.apartment_number} (Floor {apt.floor})
-                          </span>
-                        </label>
-                      ))}
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-[#8D784A] mb-2">Select Building</label>
+                      <select
+                        value={selectedBuildingForUser}
+                        onChange={(e) => {
+                          setSelectedBuildingForUser(e.target.value);
+                          setSelectedApartments([]);
+                        }}
+                        className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                      >
+                        <option value="">Select a building first...</option>
+                        {buildings.map((building) => (
+                          <option key={building.id} value={building.id}>
+                            {building.name}
+                          </option>
+                        ))}
+                      </select>
                     </div>
+                    {selectedBuildingForUser && (
+                      <div>
+                        <label className="block text-sm font-medium text-[#8D784A] mb-2">Assign Apartments</label>
+                        <div className="max-h-60 overflow-y-auto border border-[#CCBBA1] rounded-lg p-3 space-y-2">
+                          {apartments
+                            .filter(apt => apt.building_id === selectedBuildingForUser)
+                            .map((apt) => (
+                              <label key={apt.id} className="flex items-center gap-2 p-2 hover:bg-[#CCBBA1]/10 rounded cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={selectedApartments.includes(apt.id)}
+                                  onChange={() => handleToggleApartment(apt.id)}
+                                  className="text-[#8D784A]"
+                                />
+                                <span className="text-sm text-[#8D784A]">
+                                  Apartment {apt.apartment_number} - {apt.etage} - {apt.wohnflache}m²
+                                </span>
+                              </label>
+                            ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
                 <button

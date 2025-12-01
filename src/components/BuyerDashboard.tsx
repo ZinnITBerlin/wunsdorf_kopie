@@ -126,42 +126,42 @@ export function BuyerDashboard() {
 
       <div className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] p-8">
         <h3 className="text-2xl font-bold text-[#8D784A] mb-6">{t('buyer.propertyDetails')}</h3>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <div className="group p-6 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-xl border border-[#CCBBA1] hover:shadow-md transition-all duration-200">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 bg-[#8D784A]/10 rounded-lg flex items-center justify-center">
-                <Building2 className="w-5 h-5 text-[#8D784A]" />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div className="group p-4 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-lg border border-[#CCBBA1]">
+            <div className="flex items-center gap-2 mb-1">
+              <div className="w-8 h-8 bg-[#8D784A]/10 rounded-lg flex items-center justify-center">
+                <Building2 className="w-4 h-4 text-[#8D784A]" />
               </div>
-              <p className="text-sm font-medium text-[#8D784A]">{t('buyer.building')}</p>
+              <p className="text-xs font-medium text-[#8D784A]">{t('buyer.building')}</p>
             </div>
-            <p className="text-xl font-bold text-[#8D784A]">{apartment.building.name}</p>
+            <p className="text-lg font-bold text-[#8D784A]">{apartment.building.name}</p>
           </div>
-          <div className="group p-6 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-xl border border-[#CCBBA1] hover:shadow-md transition-all duration-200">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 bg-[#8D784A]/10 rounded-lg flex items-center justify-center">
-                <DoorOpen className="w-5 h-5 text-[#8D784A]" />
+          <div className="group p-4 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-lg border border-[#CCBBA1]">
+            <div className="flex items-center gap-2 mb-1">
+              <div className="w-8 h-8 bg-[#8D784A]/10 rounded-lg flex items-center justify-center">
+                <DoorOpen className="w-4 h-4 text-[#8D784A]" />
               </div>
-              <p className="text-sm font-medium text-[#8D784A]">{t('buyer.apartment')}</p>
+              <p className="text-xs font-medium text-[#8D784A]">{t('buyer.apartment')}</p>
             </div>
-            <p className="text-xl font-bold text-[#8D784A]">{apartment.apartment_number}</p>
+            <p className="text-lg font-bold text-[#8D784A]">{apartment.apartment_number}</p>
           </div>
-          <div className="group p-6 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-xl border border-[#CCBBA1] hover:shadow-md transition-all duration-200">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 bg-[#8D784A]/10 rounded-lg flex items-center justify-center">
-                <Ruler className="w-5 h-5 text-[#8D784A]" />
+          <div className="group p-4 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-lg border border-[#CCBBA1]">
+            <div className="flex items-center gap-2 mb-1">
+              <div className="w-8 h-8 bg-[#8D784A]/10 rounded-lg flex items-center justify-center">
+                <Ruler className="w-4 h-4 text-[#8D784A]" />
               </div>
-              <p className="text-sm font-medium text-[#8D784A]">{t('buyer.floor')}</p>
+              <p className="text-xs font-medium text-[#8D784A]">{t('buyer.floor')}</p>
             </div>
-            <p className="text-xl font-bold text-[#8D784A]">{apartment.floor}</p>
+            <p className="text-lg font-bold text-[#8D784A]">{apartment.floor}</p>
           </div>
-          <div className="group p-6 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-xl border border-[#CCBBA1] hover:shadow-md transition-all duration-200">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 bg-[#8D784A]/10 rounded-lg flex items-center justify-center">
-                <Ruler className="w-5 h-5 text-[#8D784A]" />
+          <div className="group p-4 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-lg border border-[#CCBBA1]">
+            <div className="flex items-center gap-2 mb-1">
+              <div className="w-8 h-8 bg-[#8D784A]/10 rounded-lg flex items-center justify-center">
+                <Ruler className="w-4 h-4 text-[#8D784A]" />
               </div>
-              <p className="text-sm font-medium text-[#8D784A]">{t('buyer.area')}</p>
+              <p className="text-xs font-medium text-[#8D784A]">{t('buyer.area')}</p>
             </div>
-            <p className="text-xl font-bold text-[#8D784A]">
+            <p className="text-lg font-bold text-[#8D784A]">
               {apartment.wohnflache} m²
             </p>
           </div>

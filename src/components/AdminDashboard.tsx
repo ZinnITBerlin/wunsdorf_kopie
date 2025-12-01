@@ -1,9 +1,8 @@
 import { useEffect, useState, FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Database } from '../lib/database.types';
-import { Building2, DoorOpen, Upload, Trash2, Users, Settings, Image as ImageIcon, Home } from 'lucide-react';
+import { Building2, DoorOpen, Upload, Trash2, Users, Settings, Image as ImageIcon } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { ApartmentManager } from './ApartmentManager';
 
 type Building = Database['public']['Tables']['buildings']['Row'];
 type Apartment = Database['public']['Tables']['apartments']['Row'];
@@ -17,7 +16,7 @@ interface ApartmentWithBuilding extends Apartment {
 
 export function AdminDashboard() {
   const { t } = useLanguage();
-  const [activeTab, setActiveTab] = useState<'upload' | 'manage' | 'users' | 'apartments'>('upload');
+  const [activeTab, setActiveTab] = useState<'upload' | 'manage' | 'users'>('upload');
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [apartments, setApartments] = useState<ApartmentWithBuilding[]>([]);
   const [roomCategories, setRoomCategories] = useState<RoomCategory[]>([]);
@@ -187,17 +186,6 @@ export function AdminDashboard() {
         >
           <Users className="w-5 h-5" />
           <span className="hidden sm:inline">{t('admin.users')}</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('apartments')}
-          className={`flex items-center gap-2 px-6 py-3 font-medium transition-all duration-200 rounded-lg ${
-            activeTab === 'apartments'
-              ? 'bg-[#8D784A] text-[#FEFEFE] shadow-md'
-              : 'text-[#8D784A] hover:bg-[#CCBBA1]/10'
-          }`}
-        >
-          <Home className="w-5 h-5" />
-          <span className="hidden sm:inline">Apartments</span>
         </button>
       </div>
 
@@ -407,8 +395,6 @@ export function AdminDashboard() {
           )}
         </div>
       )}
-
-      {activeTab === 'apartments' && <ApartmentManager />}
 
       {activeTab === 'users' && (
         <div className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] p-8">

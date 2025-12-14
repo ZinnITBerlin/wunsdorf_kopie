@@ -12,7 +12,7 @@ interface ApartmentWithBuilding extends Apartment {
 }
 
 export function BuyerDashboard() {
-  const { t } = useLanguage();
+  const { t, language, formatNumber, formatFloor } = useLanguage();
   const [apartments, setApartments] = useState<ApartmentWithBuilding[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -109,7 +109,7 @@ export function BuyerDashboard() {
             <div className="space-y-2 mb-6">
               <div className="flex items-center gap-2 text-[#FEFEFE]/80">
                 <Ruler className="w-4 h-4" />
-                <span>{apartment.wohnflache} m²</span>
+                <span>{formatNumber(apartment.wohnflache)} m²</span>
               </div>
               <div className="flex items-center gap-2 text-[#FEFEFE]/80">
                 <DoorOpen className="w-4 h-4" />
@@ -152,7 +152,7 @@ export function BuyerDashboard() {
               </div>
               <p className="text-xs font-medium text-[#8D784A]">{t('buyer.floor')}</p>
             </div>
-            <p className="text-lg font-bold text-[#8D784A]">{apartment.floor}</p>
+            <p className="text-lg font-bold text-[#8D784A]">{formatFloor(apartment.etage || apartment.floor)}</p>
           </div>
           <div className="group p-4 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-lg border border-[#CCBBA1]">
             <div className="flex items-center gap-2 mb-1">
@@ -162,7 +162,7 @@ export function BuyerDashboard() {
               <p className="text-xs font-medium text-[#8D784A]">{t('buyer.area')}</p>
             </div>
             <p className="text-lg font-bold text-[#8D784A]">
-              {apartment.wohnflache} m²
+              {formatNumber(apartment.wohnflache)} m²
             </p>
           </div>
         </div>

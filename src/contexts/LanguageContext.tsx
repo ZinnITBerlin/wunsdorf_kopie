@@ -6,6 +6,8 @@ interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: string) => string;
+  formatNumber: (num: number | string) => string;
+  formatFloor: (floor: string | number) => string;
 }
 
 const translations = {
@@ -96,6 +98,7 @@ const translations = {
     // Header
     'header.buyer': 'Käufer',
     'header.admin': 'Admin',
+    'header.viewer': 'Besucher',
 
     // Footer
     'footer.contact': 'KONTAKTIEREN SIE UNS',
@@ -153,6 +156,24 @@ const translations = {
     'admin.role': 'Rolle',
     'admin.created': 'Erstellt',
 
+    // Viewer Dashboard
+    'viewer.title': 'Besucher Dashboard',
+    'viewer.subtitle': 'Ansicht aller Projektdaten und Fortschritt',
+    'viewer.buildings': 'Gebäude',
+    'viewer.apartments': 'Wohnungen',
+    'viewer.users': 'Benutzer',
+    'viewer.buildingsPhotos': 'Gebäude & Fotos',
+    'viewer.apartmentsTab': 'Wohnungen',
+    'viewer.usersTab': 'Benutzer',
+    'viewer.number': 'WE-Nr',
+    'viewer.floor': 'Etage',
+    'viewer.rooms': 'Zimmer',
+    'viewer.area': 'Wohnfläche',
+    'viewer.status': 'Status',
+    'viewer.available': 'verfügbar',
+    'viewer.sold': 'verkauft',
+    'viewer.reserved': 'reserviert',
+
     // Building Progress
     'building.title': 'Baufortschritt',
     'building.overview': 'Gebäudeübersicht',
@@ -162,11 +183,12 @@ const translations = {
     'building.apartments': 'Wohnungen',
     'building.viewAlt': 'Gebäudeansicht',
     'building.progressAlt': 'Baufortschritt',
+    'building.description': '10 Wohneinheiten im Erd-, Ober-, und Dachgeschoss',
 
     // Apartment Detail
     'apartment.title': 'Ihre Wohnung',
     'apartment.details': 'Wohnungsdetails',
-    'apartment.number': 'Nummer',
+    'apartment.number': 'WE-Nr',
     'apartment.overview': 'Übersicht',
     'apartment.rooms': 'Raumfortschritt',
     'apartment.noRooms': 'Noch keine Raumfotos verfügbar',
@@ -174,6 +196,19 @@ const translations = {
     'apartment.viewAlt': 'Wohnungsansicht',
     'apartment.progressAlt': 'Baufortschritt',
     'apartment.disclaimer': 'Der abgebildete Grundriss ist lediglich eine symbolhafte, nicht maßstabsgetreue Illustration, die dazu dient, sich einen Eindruck von der Immobilie zu verschaffen. Er kann vom aktuellen Stand der Planung abweichen. Die Möblierung ist nicht Gegenstand des Angebotes. Die Flächenangaben können ebenfalls vom aktuellen Stand abweichen. Maßgeblich sind die Angaben im notariellen Kaufvertrag. Irrtümer und Änderungen sowie Zwischenverkauf vorbehalten.',
+
+    // Room names
+    'room.corridor': 'Flur',
+    'room.bathroom': 'Badezimmer',
+    'room.livingDiningKitchen': 'Wohnen/Essen/Küche',
+    'room.bedroom1': 'Schlafzimmer 1',
+    'room.bedroom2': 'Schlafzimmer 2',
+    'room.balconyTerrace': 'Balkon/Terrasse',
+
+    // Floor names
+    'floor.ground': 'EG',
+    'floor.upper': 'OG',
+    'floor.attic': 'DG',
   },
 };
 
@@ -194,8 +229,29 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return translations[language][key as keyof typeof translations.en] || key;
   };
 
+  const formatNumber = (num: number | string): string => {
+    const numValue = typeof num === 'string' ? parseFloat(num) : num;
+    if (isNaN(numValue)) return String(num);
+
+    if (language === 'de') {
+      return numValue.toFixed(2).replace('.', ',');
+    }
+    return numValue.toFixed(2);
+  };
+
+  const formatFloor = (floor: string | number): string => {
+    if (language === 'de') {
+      const floorStr = String(floor).toLowerCase();
+      if (floorStr === '0' || floorStr === 'ground' || floorStr === 'eg') return 'EG';
+      if (floorStr === '1' || floorStr === 'upper' || floorStr === 'og') return 'OG';
+      if (floorStr === '2' || floorStr === 'attic' || floorStr === 'dg') return 'DG';
+      return String(floor);
+    }
+    return String(floor);
+  };
+
   return (
-    <LanguageContext.Provider value={{ language, setLanguage: handleSetLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setLanguage: handleSetLanguage, t, formatNumber, formatFloor }}>
       {children}
     </LanguageContext.Provider>
   );

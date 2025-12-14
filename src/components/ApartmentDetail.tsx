@@ -22,7 +22,7 @@ interface ApartmentDetailProps {
 }
 
 export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
-  const { t, language } = useLanguage();
+  const { t, language, formatNumber, formatFloor } = useLanguage();
   const [apartment, setApartment] = useState<ApartmentWithBuilding | null>(null);
   const [rooms, setRooms] = useState<RoomWithPhotos[]>([]);
   const [loading, setLoading] = useState(true);
@@ -83,6 +83,21 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
     ? rooms
     : rooms.filter((room) => room.name !== 'Bedroom 2');
 
+  const translateRoomName = (roomName: string): string => {
+    if (language !== 'de') return roomName;
+
+    const translations: Record<string, string> = {
+      'Corridor': t('room.corridor'),
+      'Bathroom': t('room.bathroom'),
+      'Living/Dining/Kitchen': t('room.livingDiningKitchen'),
+      'Bedroom 1': t('room.bedroom1'),
+      'Bedroom 2': t('room.bedroom2'),
+      'Balcony/Terrace': t('room.balconyTerrace'),
+    };
+
+    return translations[roomName] || roomName;
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <a
@@ -94,9 +109,9 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
       </a>
 
       <div className="mb-10">
-        <h1 className="text-4xl font-bold text-[#8D784A] mb-3">{t('buyer.apartment')} {apartment.apartment_number} {apartment.apartment_type}</h1>
+        <h1 className="text-4xl font-bold text-[#8D784A] mb-3">{t('buyer.apartment')} {apartment.apartment_number}</h1>
         <p className="text-lg text-[#8D784A]">
-          {apartment.building.name} • {t('buyer.floor')} {apartment.floor} • {apartment.wohnflache} m² • {apartment.anzahl_zimmer} {t('buyer.rooms')}
+          {apartment.building.name} • {t('buyer.floor')} {formatFloor(apartment.etage || apartment.floor)} • {formatNumber(apartment.wohnflache)} m² • {apartment.anzahl_zimmer} {t('buyer.rooms')}
         </p>
       </div>
 
@@ -105,14 +120,14 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
           <div className="max-w-2xl mx-auto space-y-6">
             <div className="flex justify-center">
               <img
-                src="/Screenshot 2025-11-29 at 15.54.38.png"
+                src="/screenshot-2025-11-29-15-54-38.png"
                 alt="Grundriss"
                 className="w-full max-w-md h-auto rounded-lg"
               />
             </div>
             <div className="flex justify-center">
               <img
-                src="/Screenshot 2025-11-29 at 15.54.48.png"
+                src="/screenshot-2025-11-29-15-54-48.png"
                 alt="Flächenübersicht"
                 className="w-full max-w-2xl h-auto rounded-lg"
               />
@@ -130,7 +145,7 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
         {visibleRooms.map((room) => (
           <div key={room.id} className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] overflow-hidden">
             <div className="bg-gradient-to-r from-[#8D784A] to-[#6d5e3a] px-8 py-6">
-              <h2 className="text-2xl font-bold text-[#FEFEFE]">{room.name}</h2>
+              <h2 className="text-2xl font-bold text-[#FEFEFE]">{translateRoomName(room.name)}</h2>
             </div>
 
             <div className="p-8">

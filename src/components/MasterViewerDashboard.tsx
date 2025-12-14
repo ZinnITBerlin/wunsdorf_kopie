@@ -14,7 +14,7 @@ interface ApartmentWithBuilding extends Apartment {
 }
 
 export function MasterViewerDashboard() {
-  const { t } = useLanguage();
+  const { t, language, formatNumber, formatFloor } = useLanguage();
   const [activeTab, setActiveTab] = useState<'buildings' | 'apartments' | 'users'>('buildings');
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [apartments, setApartments] = useState<ApartmentWithBuilding[]>([]);
@@ -52,8 +52,8 @@ export function MasterViewerDashboard() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="mb-10">
-        <h1 className="text-4xl font-bold text-[#8D784A] mb-3">Master Viewer Dashboard</h1>
-        <p className="text-lg text-[#8D784A]">View all project data and progress</p>
+        <h1 className="text-4xl font-bold text-[#8D784A] mb-3">{t('viewer.title')}</h1>
+        <p className="text-lg text-[#8D784A]">{t('viewer.subtitle')}</p>
       </div>
 
       <div className="flex gap-2 mb-8 bg-white rounded-xl p-2 shadow-sm border border-[#CCBBA1]">
@@ -66,7 +66,7 @@ export function MasterViewerDashboard() {
           }`}
         >
           <Building2 className="w-5 h-5" />
-          <span className="hidden sm:inline">Buildings</span>
+          <span className="hidden sm:inline">{t('viewer.buildings')}</span>
         </button>
         <button
           onClick={() => setActiveTab('apartments')}
@@ -77,7 +77,7 @@ export function MasterViewerDashboard() {
           }`}
         >
           <DoorOpen className="w-5 h-5" />
-          <span className="hidden sm:inline">Apartments</span>
+          <span className="hidden sm:inline">{t('viewer.apartments')}</span>
         </button>
         <button
           onClick={() => setActiveTab('users')}
@@ -88,7 +88,7 @@ export function MasterViewerDashboard() {
           }`}
         >
           <Users className="w-5 h-5" />
-          <span className="hidden sm:inline">Users</span>
+          <span className="hidden sm:inline">{t('viewer.users')}</span>
         </button>
       </div>
 
@@ -141,39 +141,45 @@ export function MasterViewerDashboard() {
       {activeTab === 'apartments' && (
         <div className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] p-8">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold text-[#8D784A]">Apartments</h2>
-            <div className="px-4 py-2 bg-[#8D784A]/10 rounded-full">
-              <p className="text-sm font-semibold text-[#8D784A]">{apartments.length} apartment{apartments.length !== 1 ? 's' : ''}</p>
-            </div>
+            <h2 className="text-2xl font-bold text-[#8D784A]">{t('viewer.apartments')}</h2>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-[#CCBBA1]/10 border-b border-[#CCBBA1]">
                 <tr>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Building</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Number</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Floor</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Rooms</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Area</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Status</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('buyer.building')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.number')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.floor')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.rooms')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.area')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.status')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#CCBBA1]">
-                {apartments.map((apt) => (
-                  <tr key={apt.id} className="hover:bg-[#CCBBA1]/10">
-                    <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.building.name}</td>
-                    <td className="px-4 py-3 text-sm text-[#8D784A] font-semibold">{apt.apartment_number}</td>
-                    <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.etage}</td>
-                    <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.anzahl_zimmer}</td>
-                    <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.wohnflache} m²</td>
-                    <td className="px-4 py-3 text-sm">
-                      <span className="px-2 py-1 rounded-full text-xs font-medium bg-[#CCBBA1] text-[#8D784A]">
-                        {apt.status || 'Available'}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
+                {apartments.map((apt) => {
+                  let statusText = apt.status || 'available';
+                  if (language === 'de') {
+                    if (statusText.toLowerCase() === 'available') statusText = t('viewer.available');
+                    else if (statusText.toLowerCase() === 'sold') statusText = t('viewer.sold');
+                    else if (statusText.toLowerCase() === 'reserved') statusText = t('viewer.reserved');
+                  }
+
+                  return (
+                    <tr key={apt.id} className="hover:bg-[#CCBBA1]/10">
+                      <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.building.name}</td>
+                      <td className="px-4 py-3 text-sm text-[#8D784A] font-semibold">{apt.apartment_number}</td>
+                      <td className="px-4 py-3 text-sm text-[#8D784A]">{formatFloor(apt.etage)}</td>
+                      <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.anzahl_zimmer}</td>
+                      <td className="px-4 py-3 text-sm text-[#8D784A]">{formatNumber(apt.wohnflache)} m²</td>
+                      <td className="px-4 py-3 text-sm">
+                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-[#CCBBA1] text-[#8D784A]">
+                          {statusText}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -84,7 +84,7 @@ export function Header({ viewMode, onViewModeChange }: HeaderProps) {
               }`}
             >
               <Eye className="w-4 h-4" />
-              <span className="hidden sm:inline">Viewer</span>
+              <span className="hidden sm:inline">{t('header.viewer')}</span>
             </button>
             <button
               onClick={() => onViewModeChange('admin')}

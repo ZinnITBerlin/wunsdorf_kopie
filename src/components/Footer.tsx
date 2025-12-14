@@ -29,7 +29,7 @@ export function Footer() {
               className="flex items-center gap-2 hover:text-[#FEFEFE] transition-colors"
             >
               <Mail className="w-4 h-4" />
-              <span>zos@gg-projekte.com</span>
+              <span>zos(at)gg-projekte.com</span>
             </a>
           </div>
         </div>

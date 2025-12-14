@@ -19,7 +19,7 @@ interface UserWithApartments extends Profile {
 }
 
 export function AdminDashboard() {
-  const { t } = useLanguage();
+  const { t, language, formatNumber, formatFloor } = useLanguage();
   const [activeTab, setActiveTab] = useState<'upload' | 'manage' | 'users'>('upload');
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [apartments, setApartments] = useState<ApartmentWithBuilding[]>([]);
@@ -518,7 +518,7 @@ export function AdminDashboard() {
                 className="flex items-center gap-2 px-4 py-2 bg-[#8D784A] text-[#FEFEFE] rounded-lg hover:bg-[#6d5e3a] transition-colors"
               >
                 <UserPlus className="w-4 h-4" />
-                Add User
+                {t('admin.addUser')}
               </button>
             </div>
           </div>
@@ -526,7 +526,7 @@ export function AdminDashboard() {
           {showAddUser && (
             <div className="mb-8 p-6 bg-[#CCBBA1]/10 border border-[#CCBBA1] rounded-xl">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-bold text-[#8D784A]">Create New User</h3>
+                <h3 className="text-xl font-bold text-[#8D784A]">{t('admin.createNewUser')}</h3>
                 <button
                   onClick={() => setShowAddUser(false)}
                   className="p-1 hover:bg-[#CCBBA1]/20 rounded"
@@ -536,7 +536,7 @@ export function AdminDashboard() {
               </div>
               <form onSubmit={handleCreateUser} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#8D784A] mb-1">Full Name</label>
+                  <label className="block text-sm font-medium text-[#8D784A] mb-1">{t('admin.fullName')}</label>
                   <input
                     type="text"
                     value={newUserName}
@@ -546,7 +546,7 @@ export function AdminDashboard() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#8D784A] mb-1">Email</label>
+                  <label className="block text-sm font-medium text-[#8D784A] mb-1">{t('admin.email')}</label>
                   <input
                     type="email"
                     value={newUserEmail}
@@ -556,7 +556,7 @@ export function AdminDashboard() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#8D784A] mb-1">Password</label>
+                  <label className="block text-sm font-medium text-[#8D784A] mb-1">{t('admin.password')}</label>
                   <input
                     type="password"
                     value={newUserPassword}
@@ -567,21 +567,21 @@ export function AdminDashboard() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#8D784A] mb-1">Role</label>
+                  <label className="block text-sm font-medium text-[#8D784A] mb-1">{t('admin.role')}</label>
                   <select
                     value={newUserRole}
                     onChange={(e) => setNewUserRole(e.target.value as 'buyer' | 'viewer' | 'admin')}
                     className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
                   >
-                    <option value="buyer">Buyer</option>
-                    <option value="viewer">Master Viewer</option>
-                    <option value="admin">Admin</option>
+                    <option value="buyer">{t('admin.buyer')}</option>
+                    <option value="viewer">{t('admin.viewer')}</option>
+                    <option value="admin">{t('admin.adminRole')}</option>
                   </select>
                 </div>
                 {newUserRole === 'buyer' && (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-[#8D784A] mb-2">Select Building</label>
+                      <label className="block text-sm font-medium text-[#8D784A] mb-2">{t('buyer.building')}</label>
                       <select
                         value={selectedBuildingForUser}
                         onChange={(e) => {
@@ -590,7 +590,7 @@ export function AdminDashboard() {
                         }}
                         className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
                       >
-                        <option value="">Select a building first...</option>
+                        <option value="">{t('admin.selectBuildingFirst')}</option>
                         {buildings.map((building) => (
                           <option key={building.id} value={building.id}>
                             {building.name}
@@ -600,7 +600,7 @@ export function AdminDashboard() {
                     </div>
                     {selectedBuildingForUser && (
                       <div>
-                        <label className="block text-sm font-medium text-[#8D784A] mb-2">Assign Apartments</label>
+                        <label className="block text-sm font-medium text-[#8D784A] mb-2">{t('admin.assignApartments')}</label>
                         <div className="max-h-60 overflow-y-auto border border-[#CCBBA1] rounded-lg p-3 space-y-2">
                           {apartments
                             .filter(apt => apt.building_id === selectedBuildingForUser)
@@ -613,7 +613,7 @@ export function AdminDashboard() {
                                   className="text-[#8D784A]"
                                 />
                                 <span className="text-sm text-[#8D784A]">
-                                  Apartment {apt.apartment_number} - {apt.etage} - {apt.wohnflache}m²
+                                  {t('buyer.apartment')} {apt.apartment_number} - {formatFloor(apt.etage)} - {formatNumber(apt.wohnflache)}m²
                                 </span>
                               </label>
                             ))}
@@ -627,7 +627,7 @@ export function AdminDashboard() {
                   disabled={creatingUser}
                   className="w-full bg-[#8D784A] text-[#FEFEFE] py-3 rounded-lg font-semibold hover:bg-[#6d5e3a] transition-colors disabled:opacity-50"
                 >
-                  {creatingUser ? 'Creating...' : 'Create User'}
+                  {creatingUser ? t('admin.creating') : t('admin.createUser')}
                 </button>
               </form>
             </div>
@@ -640,7 +640,7 @@ export function AdminDashboard() {
                   <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.name')}</th>
                   <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.email')}</th>
                   <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.role')}</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Apartments</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.apartmentsColumn')}</th>
                   <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.created')}</th>
                 </tr>
               </thead>
@@ -659,7 +659,13 @@ export function AdminDashboard() {
                             : 'bg-[#CCBBA1] text-[#8D784A]'
                         }`}
                       >
-                        {profile.role}
+                        {language === 'de'
+                          ? profile.role === 'buyer'
+                            ? t('admin.buyer')
+                            : profile.role === 'viewer'
+                            ? t('admin.viewer')
+                            : t('admin.adminRole')
+                          : profile.role}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-sm text-[#8D784A]">

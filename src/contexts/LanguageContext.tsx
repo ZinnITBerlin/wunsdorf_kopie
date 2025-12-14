@@ -15,6 +15,7 @@ const translations = {
     // Header
     'header.buyer': 'Buyer',
     'header.admin': 'Admin',
+    'header.viewer': 'Viewer',
 
     // Footer
     'footer.contact': 'CONTACT US',
@@ -155,6 +156,18 @@ const translations = {
     'admin.email': 'E-Mail',
     'admin.role': 'Rolle',
     'admin.created': 'Erstellt',
+    'admin.addUser': 'Benutzer hinzufügen',
+    'admin.createNewUser': 'Neuen Benutzer erstellen',
+    'admin.fullName': 'Vollständiger Name',
+    'admin.password': 'Passwort',
+    'admin.selectBuildingFirst': 'Wählen Sie zuerst ein Gebäude...',
+    'admin.assignApartments': 'Wohnungen zuweisen',
+    'admin.creating': 'Erstellen...',
+    'admin.createUser': 'Benutzer erstellen',
+    'admin.apartmentsColumn': 'Wohnungen',
+    'admin.buyer': 'Käufer',
+    'admin.viewer': 'Besucher',
+    'admin.adminRole': 'Admin',
 
     // Viewer Dashboard
     'viewer.title': 'Besucher Dashboard',

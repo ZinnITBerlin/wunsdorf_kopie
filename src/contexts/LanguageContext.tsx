@@ -9,7 +9,8 @@ interface LanguageContextType {
   formatNumber: (num: number | string) => string;
   formatFloor: (floor: string | number) => string;
   getBuildingName: (name: string) => string;
-  getBuildingDescription: (description: string) => string;
+  getBuildingCardDescription: (description: string) => string;
+  getBuildingDetailDescription: () => string;
 }
 
 const translations = {
@@ -298,23 +299,26 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return name;
   };
 
-  const getBuildingDescription = (description: string): string => {
+  const getBuildingCardDescription = (description: string): string => {
     if (language === 'en') {
       const match = description.match(/WE (\d+) bis (\d+)/);
       if (match) {
         const [, start, end] = match;
-        return `Ground floor, upper floors, and top floor apartments (WE ${start}-${end})`;
+        return `Ground floor, upper floor, top floor (WE ${start}-${end})`;
       }
-    }
-    // For German, always return the "10 Wohneinheiten..." format
-    if (language === 'de') {
-      return '10 Wohneinheiten im Erd-, Ober- und Dachgeschoss';
     }
     return description;
   };
 
+  const getBuildingDetailDescription = (): string => {
+    if (language === 'de') {
+      return '10 Wohneinheiten im Erd-, Ober- und Dachgeschoss';
+    }
+    return '10 residential units on ground floor, upper floor and top floor';
+  };
+
   return (
-    <LanguageContext.Provider value={{ language, setLanguage: handleSetLanguage, t, formatNumber, formatFloor, getBuildingName, getBuildingDescription }}>
+    <LanguageContext.Provider value={{ language, setLanguage: handleSetLanguage, t, formatNumber, formatFloor, getBuildingName, getBuildingCardDescription, getBuildingDetailDescription }}>
       {children}
     </LanguageContext.Provider>
   );

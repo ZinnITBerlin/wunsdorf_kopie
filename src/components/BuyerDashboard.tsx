@@ -12,7 +12,7 @@ interface ApartmentWithBuilding extends Apartment {
 }
 
 export function BuyerDashboard() {
-  const { t, language, formatNumber, formatFloor, getBuildingName, getBuildingDescription } = useLanguage();
+  const { t, language, formatNumber, formatFloor, getBuildingName, getBuildingCardDescription } = useLanguage();
   const [apartments, setApartments] = useState<ApartmentWithBuilding[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -83,7 +83,7 @@ export function BuyerDashboard() {
               <ChevronRight className="w-6 h-6 text-[#CCBBA1] group-hover:text-[#8D784A] group-hover:translate-x-1 transition-all duration-300" />
             </div>
             <h2 className="text-2xl font-bold text-[#8D784A] mb-3">{getBuildingName(apartment.building.name)}</h2>
-            <p className="text-[#8D784A] mb-6 leading-relaxed">{getBuildingDescription(apartment.building.description || '')}</p>
+            <p className="text-[#8D784A] mb-6 leading-relaxed">{getBuildingCardDescription(apartment.building.description || '')}</p>
             <div className="flex items-center gap-2 text-[#8D784A] font-semibold">
               <span>{t('buyer.viewProgress')}</span>
               <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />

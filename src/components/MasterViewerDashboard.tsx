@@ -14,7 +14,7 @@ interface ApartmentWithBuilding extends Apartment {
 }
 
 export function MasterViewerDashboard() {
-  const { t, language, formatNumber, formatFloor, getBuildingName, getBuildingDescription } = useLanguage();
+  const { t, language, formatNumber, formatFloor, getBuildingName, getBuildingCardDescription } = useLanguage();
   const [activeTab, setActiveTab] = useState<'buildings' | 'apartments' | 'users'>('buildings');
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [apartments, setApartments] = useState<ApartmentWithBuilding[]>([]);
@@ -113,7 +113,7 @@ export function MasterViewerDashboard() {
                 <div key={building.id} className="border border-[#CCBBA1] rounded-xl p-6">
                   <h3 className="text-xl font-bold text-[#8D784A] mb-4">{getBuildingName(building.name)}</h3>
                   {building.description && (
-                    <p className="text-[#8D784A] mb-4">{getBuildingDescription(building.description)}</p>
+                    <p className="text-[#8D784A] mb-4">{getBuildingCardDescription(building.description)}</p>
                   )}
                   {buildingPhotos.length > 0 ? (
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">

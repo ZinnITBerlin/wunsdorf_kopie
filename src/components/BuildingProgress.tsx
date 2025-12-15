@@ -12,7 +12,7 @@ interface BuildingProgressProps {
 }
 
 export function BuildingProgress({ buildingId }: BuildingProgressProps) {
-  const { t, language, formatNumber } = useLanguage();
+  const { t, language, formatNumber, getBuildingName, getBuildingDescription } = useLanguage();
   const [building, setBuilding] = useState<Building | null>(null);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -68,11 +68,9 @@ export function BuildingProgress({ buildingId }: BuildingProgressProps) {
       </a>
 
       <div className="mb-10">
-        <h1 className="text-4xl font-bold text-[#8D784A] mb-3">{building.name}</h1>
+        <h1 className="text-4xl font-bold text-[#8D784A] mb-3">{getBuildingName(building.name)}</h1>
         <p className="text-lg text-[#8D784A]">
-          {language === 'de' && building.name.includes('11')
-            ? t('building.description')
-            : building.description}
+          {getBuildingDescription(building.description || '')}
         </p>
       </div>
 

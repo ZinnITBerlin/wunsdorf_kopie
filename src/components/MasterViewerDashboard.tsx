@@ -14,7 +14,7 @@ interface ApartmentWithBuilding extends Apartment {
 }
 
 export function MasterViewerDashboard() {
-  const { t, language, formatNumber, formatFloor } = useLanguage();
+  const { t, language, formatNumber, formatFloor, getBuildingName, getBuildingDescription } = useLanguage();
   const [activeTab, setActiveTab] = useState<'buildings' | 'apartments' | 'users'>('buildings');
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [apartments, setApartments] = useState<ApartmentWithBuilding[]>([]);
@@ -29,13 +29,18 @@ export function MasterViewerDashboard() {
   const fetchData = async () => {
     const [buildingsRes, apartmentsRes, photosRes, profilesRes] = await Promise.all([
       supabase.from('buildings').select('*').order('display_order'),
-      supabase.from('apartments').select('*, building:buildings(*)').order('apartment_number'),
+      supabase.from('apartments').select('*, building:buildings(*)'),
       supabase.from('photos').select('*').order('upload_date', { ascending: false }),
       supabase.from('profiles').select('*').order('created_at', { ascending: false }),
     ]);
 
     if (buildingsRes.data) setBuildings(buildingsRes.data);
-    if (apartmentsRes.data) setApartments(apartmentsRes.data as ApartmentWithBuilding[]);
+    if (apartmentsRes.data) {
+      const sortedApartments = (apartmentsRes.data as ApartmentWithBuilding[]).sort((a, b) => {
+        return parseInt(a.apartment_number) - parseInt(b.apartment_number);
+      });
+      setApartments(sortedApartments);
+    }
     if (photosRes.data) setPhotos(photosRes.data);
     if (profilesRes.data) setProfiles(profilesRes.data);
     setLoading(false);
@@ -106,9 +111,9 @@ export function MasterViewerDashboard() {
               const buildingPhotos = photos.filter(p => p.building_id === building.id);
               return (
                 <div key={building.id} className="border border-[#CCBBA1] rounded-xl p-6">
-                  <h3 className="text-xl font-bold text-[#8D784A] mb-4">{building.name}</h3>
+                  <h3 className="text-xl font-bold text-[#8D784A] mb-4">{getBuildingName(building.name)}</h3>
                   {building.description && (
-                    <p className="text-[#8D784A] mb-4">{building.description}</p>
+                    <p className="text-[#8D784A] mb-4">{getBuildingDescription(building.description)}</p>
                   )}
                   {buildingPhotos.length > 0 ? (
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -167,7 +172,7 @@ export function MasterViewerDashboard() {
 
                   return (
                     <tr key={apt.id} className="hover:bg-[#CCBBA1]/10">
-                      <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.building.name}</td>
+                      <td className="px-4 py-3 text-sm text-[#8D784A]">{getBuildingName(apt.building.name)}</td>
                       <td className="px-4 py-3 text-sm text-[#8D784A] font-semibold">{apt.apartment_number}</td>
                       <td className="px-4 py-3 text-sm text-[#8D784A]">{formatFloor(apt.etage)}</td>
                       <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.anzahl_zimmer}</td>

@@ -8,6 +8,8 @@ interface LanguageContextType {
   t: (key: string) => string;
   formatNumber: (num: number | string) => string;
   formatFloor: (floor: string | number) => string;
+  getBuildingName: (name: string) => string;
+  getBuildingDescription: (description: string) => string;
 }
 
 const translations = {
@@ -213,7 +215,7 @@ const translations = {
     // Room names
     'room.corridor': 'Flur',
     'room.bathroom': 'Badezimmer',
-    'room.livingDiningKitchen': 'Wohnen/Essen/Küche',
+    'room.livingDiningKitchen': 'Wohnen/ Essen/ Küche',
     'room.bedroom1': 'Schlafzimmer 1',
     'room.bedroom2': 'Schlafzimmer 2',
     'room.balconyTerrace': 'Balkon/Terrasse',
@@ -263,8 +265,26 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return String(floor);
   };
 
+  const getBuildingName = (name: string): string => {
+    if (language === 'en') {
+      return name.replace('Haus', 'House');
+    }
+    return name;
+  };
+
+  const getBuildingDescription = (description: string): string => {
+    if (language === 'en') {
+      const match = description.match(/WE (\d+) bis (\d+)/);
+      if (match) {
+        const [, start, end] = match;
+        return `Ground floor, upper floors, and top floor apartments (WE ${start}-${end})`;
+      }
+    }
+    return description;
+  };
+
   return (
-    <LanguageContext.Provider value={{ language, setLanguage: handleSetLanguage, t, formatNumber, formatFloor }}>
+    <LanguageContext.Provider value={{ language, setLanguage: handleSetLanguage, t, formatNumber, formatFloor, getBuildingName, getBuildingDescription }}>
       {children}
     </LanguageContext.Provider>
   );

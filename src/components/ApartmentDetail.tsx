@@ -22,7 +22,7 @@ interface ApartmentDetailProps {
 }
 
 export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
-  const { t, language, formatNumber, formatFloor } = useLanguage();
+  const { t, language, formatNumber, formatFloor, getBuildingName } = useLanguage();
   const [apartment, setApartment] = useState<ApartmentWithBuilding | null>(null);
   const [rooms, setRooms] = useState<RoomWithPhotos[]>([]);
   const [loading, setLoading] = useState(true);
@@ -111,7 +111,7 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
       <div className="mb-10">
         <h1 className="text-4xl font-bold text-[#8D784A] mb-3">{t('buyer.apartment')} {apartment.apartment_number}</h1>
         <p className="text-lg text-[#8D784A]">
-          {apartment.building.name} • {t('buyer.floor')} {formatFloor(apartment.etage || apartment.floor)} • {formatNumber(apartment.wohnflache)} m² • {apartment.anzahl_zimmer} {t('buyer.rooms')}
+          {getBuildingName(apartment.building.name)} • {t('buyer.floor')} {formatFloor(apartment.etage || apartment.floor)} • {formatNumber(apartment.wohnflache)} m² • {apartment.anzahl_zimmer} {t('buyer.rooms')}
         </p>
       </div>
 

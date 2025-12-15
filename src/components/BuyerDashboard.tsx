@@ -12,7 +12,7 @@ interface ApartmentWithBuilding extends Apartment {
 }
 
 export function BuyerDashboard() {
-  const { t, language, formatNumber, formatFloor } = useLanguage();
+  const { t, language, formatNumber, formatFloor, getBuildingName, getBuildingDescription } = useLanguage();
   const [apartments, setApartments] = useState<ApartmentWithBuilding[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -82,8 +82,8 @@ export function BuyerDashboard() {
               </div>
               <ChevronRight className="w-6 h-6 text-[#CCBBA1] group-hover:text-[#8D784A] group-hover:translate-x-1 transition-all duration-300" />
             </div>
-            <h2 className="text-2xl font-bold text-[#8D784A] mb-3">{apartment.building.name}</h2>
-            <p className="text-[#8D784A] mb-6 leading-relaxed">{apartment.building.description || t('buyer.viewProgress')}</p>
+            <h2 className="text-2xl font-bold text-[#8D784A] mb-3">{getBuildingName(apartment.building.name)}</h2>
+            <p className="text-[#8D784A] mb-6 leading-relaxed">{getBuildingDescription(apartment.building.description || '')}</p>
             <div className="flex items-center gap-2 text-[#8D784A] font-semibold">
               <span>{t('buyer.viewProgress')}</span>
               <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
@@ -134,7 +134,7 @@ export function BuyerDashboard() {
               </div>
               <p className="text-xs font-medium text-[#8D784A]">{t('buyer.building')}</p>
             </div>
-            <p className="text-lg font-bold text-[#8D784A]">{apartment.building.name}</p>
+            <p className="text-lg font-bold text-[#8D784A]">{getBuildingName(apartment.building.name)}</p>
           </div>
           <div className="group p-4 bg-gradient-to-br from-[#CCBBA1]/10 to-[#CCBBA1]/20 rounded-lg border border-[#CCBBA1]">
             <div className="flex items-center gap-2 mb-1">

@@ -86,7 +86,6 @@ export function BuildingProgress({ buildingId }: BuildingProgressProps) {
         <div className="bg-white border border-[#CCBBA1] rounded-2xl p-12 text-center shadow-sm">
           <ImageIcon className="w-16 h-16 text-[#8D784A] mx-auto mb-4" />
           <h3 className="text-xl font-semibold text-[#8D784A] mb-2">{t('building.noPhotos')}</h3>
-          <p className="text-[#8D784A]">{t('building.noPhotos')}</p>
         </div>
       ) : (
         <div>

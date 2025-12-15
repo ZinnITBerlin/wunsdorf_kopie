@@ -100,9 +100,9 @@ export function MasterViewerDashboard() {
       {activeTab === 'buildings' && (
         <div className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] p-8">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold text-[#8D784A]">Buildings & Photos</h2>
+            <h2 className="text-2xl font-bold text-[#8D784A]">{t('viewer.buildingsPhotos')}</h2>
             <div className="px-4 py-2 bg-[#8D784A]/10 rounded-full">
-              <p className="text-sm font-semibold text-[#8D784A]">{photos.length} photo{photos.length !== 1 ? 's' : ''}</p>
+              <p className="text-sm font-semibold text-[#8D784A]">{photos.length} {language === 'de' ? 'Foto' : 'photo'}{photos.length !== 1 ? 's' : ''}</p>
             </div>
           </div>
 
@@ -133,7 +133,7 @@ export function MasterViewerDashboard() {
                   ) : (
                     <div className="bg-[#CCBBA1]/10 rounded-lg p-6 text-center">
                       <ImageIcon className="w-8 h-8 text-[#8D784A] mx-auto mb-2" />
-                      <p className="text-sm text-[#8D784A]">No photos yet</p>
+                      <p className="text-sm text-[#8D784A]">{t('viewer.noPhotos')}</p>
                     </div>
                   )}
                 </div>
@@ -194,9 +194,9 @@ export function MasterViewerDashboard() {
       {activeTab === 'users' && (
         <div className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] p-8">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold text-[#8D784A]">Users</h2>
+            <h2 className="text-2xl font-bold text-[#8D784A]">{t('viewer.users')}</h2>
             <div className="px-4 py-2 bg-[#8D784A]/10 rounded-full">
-              <p className="text-sm font-semibold text-[#8D784A]">{profiles.length} user{profiles.length !== 1 ? 's' : ''}</p>
+              <p className="text-sm font-semibold text-[#8D784A]">{profiles.length} {language === 'de' ? 'Benutzer' : 'user'}{language === 'en' && profiles.length !== 1 ? 's' : ''}</p>
             </div>
           </div>
 
@@ -204,10 +204,10 @@ export function MasterViewerDashboard() {
             <table className="w-full">
               <thead className="bg-[#CCBBA1]/10 border-b border-[#CCBBA1]">
                 <tr>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Name</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Email</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Role</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Created</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.name')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.email')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.role')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.created')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#CCBBA1]">

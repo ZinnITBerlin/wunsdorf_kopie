@@ -75,6 +75,27 @@ const translations = {
     'admin.role': 'Role',
     'admin.created': 'Created',
 
+    // Viewer Dashboard
+    'viewer.title': 'Viewer Dashboard',
+    'viewer.subtitle': 'View all project data and progress',
+    'viewer.buildings': 'Buildings',
+    'viewer.apartments': 'Apartments',
+    'viewer.users': 'Users',
+    'viewer.buildingsPhotos': 'Buildings & Photos',
+    'viewer.number': 'WE No.',
+    'viewer.floor': 'Floor',
+    'viewer.rooms': 'Rooms',
+    'viewer.area': 'Area',
+    'viewer.status': 'Status',
+    'viewer.available': 'available',
+    'viewer.sold': 'sold',
+    'viewer.reserved': 'reserved',
+    'viewer.noPhotos': 'No photos yet',
+    'viewer.name': 'Name',
+    'viewer.email': 'Email',
+    'viewer.role': 'Role',
+    'viewer.created': 'Created',
+
     // Building Progress
     'building.title': 'Construction Progress',
     'building.overview': 'Building Overview',
@@ -188,6 +209,11 @@ const translations = {
     'viewer.available': 'verfügbar',
     'viewer.sold': 'verkauft',
     'viewer.reserved': 'reserviert',
+    'viewer.noPhotos': 'Noch keine Fotos',
+    'viewer.name': 'Name',
+    'viewer.email': 'E-Mail',
+    'viewer.role': 'Rolle',
+    'viewer.created': 'Erstellt',
 
     // Building Progress
     'building.title': 'Baufortschritt',
@@ -198,7 +224,7 @@ const translations = {
     'building.apartments': 'Wohnungen',
     'building.viewAlt': 'Gebäudeansicht',
     'building.progressAlt': 'Baufortschritt',
-    'building.description': '10 Wohneinheiten im Erd-, Ober-, und Dachgeschoss',
+    'building.description': '10 Wohneinheiten im Erd-, Ober- und Dachgeschoss',
 
     // Apartment Detail
     'apartment.title': 'Ihre Wohnung',
@@ -279,6 +305,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         const [, start, end] = match;
         return `Ground floor, upper floors, and top floor apartments (WE ${start}-${end})`;
       }
+    }
+    // For German, always return the "10 Wohneinheiten..." format
+    if (language === 'de') {
+      return '10 Wohneinheiten im Erd-, Ober- und Dachgeschoss';
     }
     return description;
   };

@@ -89,6 +89,7 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
     const translations: Record<string, string> = {
       'Corridor': t('room.corridor'),
       'Bathroom': t('room.bathroom'),
+      'Living room/Kitchen': t('room.livingDiningKitchen'),
       'Living/Dining/Kitchen': t('room.livingDiningKitchen'),
       'Bedroom 1': t('room.bedroom1'),
       'Bedroom 2': t('room.bedroom2'),

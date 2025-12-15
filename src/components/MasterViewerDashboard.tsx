@@ -46,6 +46,22 @@ export function MasterViewerDashboard() {
     setLoading(false);
   };
 
+  const handleStatusChange = async (apartmentId: string, newStatus: 'available' | 'reserved' | 'sold') => {
+    const { error } = await supabase
+      .from('apartments')
+      .update({ status: newStatus })
+      .eq('id', apartmentId);
+
+    if (error) {
+      console.error('Error updating apartment status:', error);
+      return;
+    }
+
+    setApartments(apartments.map(apt =>
+      apt.id === apartmentId ? { ...apt, status: newStatus } : apt
+    ));
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -163,12 +179,7 @@ export function MasterViewerDashboard() {
               </thead>
               <tbody className="divide-y divide-[#CCBBA1]">
                 {apartments.map((apt) => {
-                  let statusText = apt.status || 'available';
-                  if (language === 'de') {
-                    if (statusText.toLowerCase() === 'available') statusText = t('viewer.available');
-                    else if (statusText.toLowerCase() === 'sold') statusText = t('viewer.sold');
-                    else if (statusText.toLowerCase() === 'reserved') statusText = t('viewer.reserved');
-                  }
+                  const currentStatus = apt.status || 'available';
 
                   return (
                     <tr key={apt.id} className="hover:bg-[#CCBBA1]/10">
@@ -178,9 +189,15 @@ export function MasterViewerDashboard() {
                       <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.anzahl_zimmer}</td>
                       <td className="px-4 py-3 text-sm text-[#8D784A]">{formatNumber(apt.wohnflache)} m²</td>
                       <td className="px-4 py-3 text-sm">
-                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-[#CCBBA1] text-[#8D784A]">
-                          {statusText}
-                        </span>
+                        <select
+                          value={currentStatus}
+                          onChange={(e) => handleStatusChange(apt.id, e.target.value as 'available' | 'reserved' | 'sold')}
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#CCBBA1]/20 text-[#8D784A] border border-[#CCBBA1] hover:bg-[#CCBBA1]/30 focus:outline-none focus:ring-2 focus:ring-[#8D784A] cursor-pointer"
+                        >
+                          <option value="available">{t('viewer.available')}</option>
+                          <option value="reserved">{t('viewer.reserved')}</option>
+                          <option value="sold">{t('viewer.sold')}</option>
+                        </select>
                       </td>
                     </tr>
                   );

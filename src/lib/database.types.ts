@@ -69,6 +69,27 @@ export interface Database {
           floor: number
           has_second_bedroom: boolean
           buyer_id: string | null
+          wohnflache: number
+          anzahl_zimmer: number
+          etage: string
+          haus: number
+          status: string | null
+          has_wohnen_kuche: boolean
+          has_wohnen_essen: boolean
+          has_zimmer: boolean
+          has_flur: boolean
+          has_bad: boolean
+          has_gaeste_wc: boolean
+          has_ankleide: boolean
+          has_abstellraum: boolean
+          has_terrasse: boolean
+          has_garten: boolean
+          has_loggia: boolean
+          has_dachterrasse: boolean
+          has_kellerabteil: boolean
+          has_kuche: boolean
+          has_zimmer_2: boolean
+          has_zimmer_3: boolean
           created_at: string
           updated_at: string
         }
@@ -79,6 +100,27 @@ export interface Database {
           floor: number
           has_second_bedroom?: boolean
           buyer_id?: string | null
+          wohnflache?: number
+          anzahl_zimmer?: number
+          etage?: string
+          haus?: number
+          status?: string | null
+          has_wohnen_kuche?: boolean
+          has_wohnen_essen?: boolean
+          has_zimmer?: boolean
+          has_flur?: boolean
+          has_bad?: boolean
+          has_gaeste_wc?: boolean
+          has_ankleide?: boolean
+          has_abstellraum?: boolean
+          has_terrasse?: boolean
+          has_garten?: boolean
+          has_loggia?: boolean
+          has_dachterrasse?: boolean
+          has_kellerabteil?: boolean
+          has_kuche?: boolean
+          has_zimmer_2?: boolean
+          has_zimmer_3?: boolean
           created_at?: string
           updated_at?: string
         }
@@ -89,6 +131,27 @@ export interface Database {
           floor?: number
           has_second_bedroom?: boolean
           buyer_id?: string | null
+          wohnflache?: number
+          anzahl_zimmer?: number
+          etage?: string
+          haus?: number
+          status?: string | null
+          has_wohnen_kuche?: boolean
+          has_wohnen_essen?: boolean
+          has_zimmer?: boolean
+          has_flur?: boolean
+          has_bad?: boolean
+          has_gaeste_wc?: boolean
+          has_ankleide?: boolean
+          has_abstellraum?: boolean
+          has_terrasse?: boolean
+          has_garten?: boolean
+          has_loggia?: boolean
+          has_dachterrasse?: boolean
+          has_kellerabteil?: boolean
+          has_kuche?: boolean
+          has_zimmer_2?: boolean
+          has_zimmer_3?: boolean
           created_at?: string
           updated_at?: string
         }

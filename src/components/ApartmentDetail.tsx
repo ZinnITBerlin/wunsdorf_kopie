@@ -112,7 +112,7 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
       <div className="mb-10">
         <h1 className="text-4xl font-bold text-[#8D784A] mb-3">{t('buyer.apartment')} {apartment.apartment_number}</h1>
         <p className="text-lg text-[#8D784A]">
-          {getBuildingName(apartment.building.name)} • {t('buyer.floor')} {formatFloor(apartment.etage || apartment.floor)} • {formatNumber(apartment.wohnflache)} m² • {apartment.anzahl_zimmer} {t('buyer.rooms')}
+          {getBuildingName(apartment.building.name)} • {language === 'de' ? t('buyer.floor') + ' ' : ''}{formatFloor(apartment.etage || apartment.floor)} • {formatNumber(apartment.wohnflache)} m² • {apartment.anzahl_zimmer} {t('buyer.rooms')}
         </p>
       </div>
 

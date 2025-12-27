@@ -282,13 +282,18 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   };
 
   const formatFloor = (floor: string | number): string => {
+    const floorStr = String(floor).toLowerCase();
+
     if (language === 'de') {
-      const floorStr = String(floor).toLowerCase();
       if (floorStr === '0' || floorStr === 'ground' || floorStr === 'eg') return 'EG';
       if (floorStr === '1' || floorStr === 'upper' || floorStr === 'og') return 'OG';
       if (floorStr === '2' || floorStr === 'attic' || floorStr === 'dg') return 'DG';
       return String(floor);
     }
+
+    if (floorStr === '0' || floorStr === 'ground' || floorStr === 'eg') return 'Ground Floor';
+    if (floorStr === '1' || floorStr === 'upper' || floorStr === 'og') return 'Upper Floor';
+    if (floorStr === '2' || floorStr === 'attic' || floorStr === 'dg') return 'Top Floor';
     return String(floor);
   };
 

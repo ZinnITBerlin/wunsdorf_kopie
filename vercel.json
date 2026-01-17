@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/building/:id",
+      "destination": "/"
+    },
+    {
+      "source": "/apartment/:id",
+      "destination": "/"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/"
+    }
+  ]
+}

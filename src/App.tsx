@@ -1,19 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
+import { LoginPage } from './components/LoginPage';
 import { BuyerDashboard } from './components/BuyerDashboard';
 import { AdminDashboard } from './components/AdminDashboard';
 import { MasterViewerDashboard } from './components/MasterViewerDashboard';
 import { BuildingProgress } from './components/BuildingProgress';
 import { ApartmentDetail } from './components/ApartmentDetail';
 import { LanguageProvider } from './contexts/LanguageContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 
-function App() {
+// This is the main content that uses auth
+function AppContent() {
+  const { user, profile, loading } = useAuth();
   const [currentPage, setCurrentPage] = useState<{
     page: 'dashboard' | 'building' | 'apartment';
     id?: string;
   }>({ page: 'dashboard' });
-  const [viewMode, setViewMode] = useState<'buyer' | 'admin' | 'viewer'>('buyer');
 
   useEffect(() => {
     const handleNavigation = () => {
@@ -21,10 +24,10 @@ function App() {
 
       if (path.startsWith('/building/')) {
         const id = path.split('/building/')[1];
-        setCurrentPage({ page: 'building', id });
+        if (id) setCurrentPage({ page: 'building', id });
       } else if (path.startsWith('/apartment/')) {
         const id = path.split('/apartment/')[1];
-        setCurrentPage({ page: 'apartment', id });
+        if (id) setCurrentPage({ page: 'apartment', id });
       } else {
         setCurrentPage({ page: 'dashboard' });
       }
@@ -43,31 +46,67 @@ function App() {
     };
   }, []);
 
-  return (
-    <LanguageProvider>
-      <div className="min-h-screen bg-white">
-        <Header viewMode={viewMode} onViewModeChange={setViewMode} />
-        <main>
-          {viewMode === 'admin' ? (
-            <AdminDashboard />
-          ) : viewMode === 'viewer' ? (
-            <MasterViewerDashboard />
-          ) : (
-            <>
-              {currentPage.page === 'dashboard' && <BuyerDashboard />}
-              {currentPage.page === 'building' && currentPage.id && (
-                <BuildingProgress buildingId={currentPage.id} />
-              )}
-              {currentPage.page === 'apartment' && currentPage.id && (
-                <ApartmentDetail apartmentId={currentPage.id} />
-              )}
-            </>
-          )}
-        </main>
-        <Footer />
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-xl text-gray-600">Loading...</div>
       </div>
-    </LanguageProvider>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+        <LoginPage />
+      </div>
+    );
+  }
+
+  // Determine which dashboard to show based on role
+  const renderDashboard = () => {
+    if (!profile) return <BuyerDashboard />;
+    
+    switch (profile.role) {
+      case 'admin':
+        return <AdminDashboard />;
+      case 'viewer':
+        return <MasterViewerDashboard />;
+      case 'buyer':
+      default:
+        return (
+          <>
+            {currentPage.page === 'dashboard' && <BuyerDashboard />}
+            {currentPage.page === 'building' && currentPage.id && (
+              <BuildingProgress buildingId={currentPage.id} />
+            )}
+            {currentPage.page === 'apartment' && currentPage.id && (
+              <ApartmentDetail apartmentId={currentPage.id} />
+            )}
+          </>
+        );
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white">
+      <Header />
+      <main>
+        {renderDashboard()}
+      </main>
+      <Footer />
+    </div>
   );
 }
 
-export default App;
+// This is the wrapper that provides all contexts
+function AppWithProviders() {
+  return (
+    <AuthProvider>
+      <LanguageProvider>
+        <AppContent />
+      </LanguageProvider>
+    </AuthProvider>
+  );
+}
+
+export default AppWithProviders;

@@ -109,6 +109,24 @@ export function BuyerDashboard() {
     );
   }
 
+  // Show message if buyer has no apartments assigned
+  if (profile?.role === 'buyer' && apartments.length === 0) {
+    return (
+      <div className="max-w-7xl mx-auto py-8 px-4">
+        <div className="mb-12">
+          <h1 className="text-3xl font-bold text-gray-900 mb-4">{t('buyer.welcome')}</h1>
+          <p className="text-gray-600 text-lg">{t('buyer.subtitle')}</p>
+        </div>
+        <div className="bg-[#F5F1EA] border border-[#CCBBA1] rounded-xl p-8 text-center">
+          <Home className="w-16 h-16 text-[#8D784A] mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-[#8D784A] mb-3">No Apartments Assigned</h2>
+          <p className="text-gray-700 mb-2">You don't have any apartments assigned to your account yet.</p>
+          <p className="text-gray-600">Please contact your administrator to assign apartments to your account.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto py-8 px-4">
       {/* Welcome Header */}

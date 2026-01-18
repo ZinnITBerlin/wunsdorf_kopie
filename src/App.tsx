@@ -65,7 +65,17 @@ function AppContent() {
   // Determine which dashboard to show based on role
   const renderDashboard = () => {
     if (!profile) return <BuyerDashboard />;
-    
+
+    // Handle navigation pages (building/apartment detail) for all roles
+    if (currentPage.page === 'building' && currentPage.id) {
+      return <BuildingProgress buildingId={currentPage.id} />;
+    }
+
+    if (currentPage.page === 'apartment' && currentPage.id) {
+      return <ApartmentDetail apartmentId={currentPage.id} />;
+    }
+
+    // Show role-specific dashboard
     switch (profile.role) {
       case 'admin':
         return <AdminDashboard />;
@@ -73,17 +83,7 @@ function AppContent() {
         return <MasterViewerDashboard />;
       case 'buyer':
       default:
-        return (
-          <>
-            {currentPage.page === 'dashboard' && <BuyerDashboard />}
-            {currentPage.page === 'building' && currentPage.id && (
-              <BuildingProgress buildingId={currentPage.id} />
-            )}
-            {currentPage.page === 'apartment' && currentPage.id && (
-              <ApartmentDetail apartmentId={currentPage.id} />
-            )}
-          </>
-        );
+        return <BuyerDashboard />;
     }
   };
 

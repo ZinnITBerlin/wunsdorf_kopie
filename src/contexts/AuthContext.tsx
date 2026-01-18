@@ -22,50 +22,102 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      (async () => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        if (session?.user) {
-          await fetchProfile(session.user.id);
+  // Function to create profile if it doesn't exist
+  const ensureProfileExists = async (userId: string, userEmail: string, userMetadata: any) => {
+    try {
+      // Check if profile exists
+      const { data: existingProfile, error: fetchError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (fetchError) throw fetchError;
+
+      // If profile doesn't exist, create it
+      if (!existingProfile) {
+        const { data: newProfile, error: insertError } = await supabase
+          .from('profiles')
+          .insert([{
+            id: userId,
+            email: userEmail,
+            full_name: userMetadata?.full_name || userEmail.split('@')[0],
+            role: 'buyer', // default role
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          }])
+          .select()
+          .single();
+
+        if (insertError) {
+          console.error('Error creating profile:', insertError);
+          return null;
         }
+
+        return newProfile;
+      }
+
+      return existingProfile;
+    } catch (error) {
+      console.error('Error in ensureProfileExists:', error);
+      return null;
+    }
+  };
+
+  const fetchProfile = async (userId: string, userEmail: string, userMetadata: any) => {
+    try {
+      // First ensure profile exists
+      const profileData = await ensureProfileExists(userId, userEmail, userMetadata);
+      
+      if (profileData) {
+        setProfile(profileData);
+      } else {
+        console.error('Failed to get or create profile');
+      }
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    // Check active sessions
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        fetchProfile(
+          session.user.id,
+          session.user.email!,
+          session.user.user_metadata
+        );
+      } else {
         setLoading(false);
-      })();
+      }
     });
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      (async () => {
+    // Listen for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
+        
         if (session?.user) {
-          await fetchProfile(session.user.id);
+          await fetchProfile(
+            session.user.id,
+            session.user.email!,
+            session.user.user_metadata
+          );
         } else {
           setProfile(null);
+          setLoading(false);
         }
-        setLoading(false);
-      })();
-    });
+      }
+    );
 
     return () => subscription.unsubscribe();
   }, []);
-
-  const fetchProfile = async (userId: string) => {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .maybeSingle();
-
-    if (error) {
-      console.error('Error fetching profile:', error);
-      return;
-    }
-
-    setProfile(data);
-  };
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({

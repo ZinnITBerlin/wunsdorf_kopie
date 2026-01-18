@@ -24,32 +24,46 @@ export function BuyerDashboard() {
   const fetchUserData = async () => {
     try {
       setLoading(true);
-      
-      // If user is a buyer and has apartment_id, fetch only their apartment
-      if (profile?.role === 'buyer' && profile.apartment_id) {
-        // Fetch user's apartment
-        const { data: apartment, error: aptError } = await supabase
-          .from('apartments')
-          .select('*')
-          .eq('id', profile.apartment_id)
-          .single();
 
-        if (aptError) throw aptError;
-        
-        if (apartment) {
-          setUserApartment(apartment);
-          
-          // Fetch the building for this apartment
-          const { data: building, error: bldError } = await supabase
-            .from('buildings')
+      if (profile?.role === 'buyer') {
+        // Fetch user's apartments from the junction table
+        const { data: userApts, error: userAptsError } = await supabase
+          .from('user_apartments')
+          .select('apartment_id')
+          .eq('user_id', profile.id);
+
+        if (userAptsError) throw userAptsError;
+
+        if (userApts && userApts.length > 0) {
+          const aptIds = userApts.map(ua => ua.apartment_id);
+
+          // Fetch the apartments
+          const { data: userApartments, error: aptError } = await supabase
+            .from('apartments')
             .select('*')
-            .eq('id', apartment.building_id)
-            .single();
-            
-          if (bldError) throw bldError;
-          setUserBuilding(building);
-          setApartments([apartment]);
-          if (building) setBuildings([building]);
+            .in('id', aptIds);
+
+          if (aptError) throw aptError;
+
+          if (userApartments && userApartments.length > 0) {
+            setApartments(userApartments);
+            setUserApartment(userApartments[0]);
+
+            // Get unique building IDs
+            const buildingIds = [...new Set(userApartments.map(apt => apt.building_id))];
+
+            // Fetch the buildings
+            const { data: userBuildings, error: bldError } = await supabase
+              .from('buildings')
+              .select('*')
+              .in('id', buildingIds);
+
+            if (bldError) throw bldError;
+            if (userBuildings && userBuildings.length > 0) {
+              setBuildings(userBuildings);
+              setUserBuilding(userBuildings[0]);
+            }
+          }
         }
       } else if (profile?.role === 'admin' || profile?.role === 'viewer') {
         // Admin/Viewer sees all buildings and apartments
@@ -57,14 +71,14 @@ export function BuyerDashboard() {
           .from('buildings')
           .select('*')
           .order('display_order');
-          
+
         if (bldError) throw bldError;
         setBuildings(allBuildings || []);
-        
+
         const { data: allApartments, error: aptError } = await supabase
           .from('apartments')
           .select('*');
-          
+
         if (aptError) throw aptError;
         setApartments(allApartments || []);
       }

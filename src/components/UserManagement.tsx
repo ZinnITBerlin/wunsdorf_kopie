@@ -98,6 +98,8 @@ export function UserManagement() {
         return;
       }
 
+      const { data: { session: currentSession } } = await supabase.auth.getSession();
+
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: newUser.email,
         password: newUser.password,
@@ -133,6 +135,13 @@ export function UserManagement() {
           .insert(assignments);
 
         if (assignError) throw assignError;
+      }
+
+      if (currentSession) {
+        await supabase.auth.setSession({
+          access_token: currentSession.access_token,
+          refresh_token: currentSession.refresh_token,
+        });
       }
 
       setNewUser({

@@ -81,7 +81,7 @@ function AppContent() {
     switch (profile.role) {
       case 'admin':
         // Admin can toggle between admin and buyer view
-        return adminViewMode === 'admin' ? <AdminDashboard /> : <MasterViewerDashboard />;
+        return adminViewMode === 'admin' ? <AdminDashboard /> : <BuyerDashboard />;
       case 'viewer':
         return <MasterViewerDashboard />;
       case 'buyer':

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Building2, Home, Maximize2, ArrowRight, MapPin, Ruler, Bed } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -12,7 +11,6 @@ type Apartment = Database['public']['Tables']['apartments']['Row'];
 export function BuyerDashboard() {
   const { t, formatNumber } = useLanguage();
   const { profile } = useAuth();
-  const navigate = useNavigate();
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [apartments, setApartments] = useState<Apartment[]>([]);
   const [userApartment, setUserApartment] = useState<Apartment | null>(null);

@@ -62,28 +62,34 @@ function AppContent() {
     );
   }
 
-  // Determine which dashboard to show based on role
-  const renderDashboard = () => {
-    if (!profile) return <BuyerDashboard />;
-    
+  // Debug: Log user info
+  console.log('User:', user.email);
+  console.log('Profile:', profile);
+  console.log('Role:', profile?.role);
+
+  // Show appropriate dashboard based on role
+  const renderContent = () => {
+    if (!profile) {
+      return <div>Error: No profile found. Please contact admin.</div>;
+    }
+
     switch (profile.role) {
       case 'admin':
         return <AdminDashboard />;
       case 'viewer':
         return <MasterViewerDashboard />;
       case 'buyer':
+        // Buyer sees their apartment only
+        if (currentPage.page === 'dashboard') {
+          return <BuyerDashboard />;
+        } else if (currentPage.page === 'building' && currentPage.id) {
+          return <BuildingProgress buildingId={currentPage.id} />;
+        } else if (currentPage.page === 'apartment' && currentPage.id) {
+          return <ApartmentDetail apartmentId={currentPage.id} />;
+        }
+        return <BuyerDashboard />;
       default:
-        return (
-          <>
-            {currentPage.page === 'dashboard' && <BuyerDashboard />}
-            {currentPage.page === 'building' && currentPage.id && (
-              <BuildingProgress buildingId={currentPage.id} />
-            )}
-            {currentPage.page === 'apartment' && currentPage.id && (
-              <ApartmentDetail apartmentId={currentPage.id} />
-            )}
-          </>
-        );
+        return <div>Unknown role: {profile.role}. Please contact admin.</div>;
     }
   };
 
@@ -91,7 +97,7 @@ function AppContent() {
     <div className="min-h-screen bg-white">
       <Header />
       <main>
-        {renderDashboard()}
+        {renderContent()}
       </main>
       <Footer />
     </div>

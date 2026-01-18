@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { User, Shield, Globe, ChevronDown, Eye } from 'lucide-react';
+import { User, Shield, Globe, ChevronDown, Eye, LogOut } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useAuth } from '../contexts/AuthContext';
 
 interface HeaderProps {
   viewMode: 'buyer' | 'admin' | 'viewer';
@@ -9,7 +10,12 @@ interface HeaderProps {
 
 export function Header({ viewMode, onViewModeChange }: HeaderProps) {
   const { language, setLanguage, t } = useLanguage();
+  const { profile, signOut } = useAuth();
   const [isLangOpen, setIsLangOpen] = useState(false);
+
+  const handleSignOut = async () => {
+    await signOut();
+  };
 
   return (
     <header className="bg-white shadow-sm border-b border-[#CCBBA1]">
@@ -64,38 +70,58 @@ export function Header({ viewMode, onViewModeChange }: HeaderProps) {
                 </div>
               )}
             </div>
+
+            {profile?.role === 'buyer' && (
+              <button
+                className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium bg-[#8D784A] text-[#FEFEFE] shadow-md cursor-default"
+              >
+                <User className="w-4 h-4" />
+                <span className="hidden sm:inline">{t('header.buyer')}</span>
+              </button>
+            )}
+
+            {profile?.role === 'viewer' && (
+              <button
+                className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium bg-[#8D784A] text-[#FEFEFE] shadow-md cursor-default"
+              >
+                <Eye className="w-4 h-4" />
+                <span className="hidden sm:inline">{t('header.viewer')}</span>
+              </button>
+            )}
+
+            {profile?.role === 'admin' && (
+              <>
+                <button
+                  onClick={() => onViewModeChange('buyer')}
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-all duration-200 ${
+                    viewMode === 'buyer'
+                      ? 'bg-[#8D784A] text-[#FEFEFE] shadow-md'
+                      : 'text-[#8D784A] hover:bg-[#CCBBA1]/20 border border-[#CCBBA1]'
+                  }`}
+                >
+                  <User className="w-4 h-4" />
+                  <span className="hidden sm:inline">{t('header.buyer')}</span>
+                </button>
+                <button
+                  onClick={() => onViewModeChange('admin')}
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-all duration-200 ${
+                    viewMode === 'admin'
+                      ? 'bg-[#8D784A] text-[#FEFEFE] shadow-md'
+                      : 'text-[#8D784A] hover:bg-[#CCBBA1]/20 border border-[#CCBBA1]'
+                  }`}
+                >
+                  <Shield className="w-4 h-4" />
+                  <span className="hidden sm:inline">{t('header.admin')}</span>
+                </button>
+              </>
+            )}
+
             <button
-              onClick={() => onViewModeChange('buyer')}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-all duration-200 ${
-                viewMode === 'buyer'
-                  ? 'bg-[#8D784A] text-[#FEFEFE] shadow-md'
-                  : 'text-[#8D784A] hover:bg-[#CCBBA1]/20 border border-[#CCBBA1]'
-              }`}
+              onClick={handleSignOut}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium text-[#8D784A] hover:bg-red-50 hover:text-red-600 border border-[#CCBBA1] hover:border-red-300 transition-all duration-200"
             >
-              <User className="w-4 h-4" />
-              <span className="hidden sm:inline">{t('header.buyer')}</span>
-            </button>
-            <button
-              onClick={() => onViewModeChange('viewer')}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-all duration-200 ${
-                viewMode === 'viewer'
-                  ? 'bg-[#8D784A] text-[#FEFEFE] shadow-md'
-                  : 'text-[#8D784A] hover:bg-[#CCBBA1]/20 border border-[#CCBBA1]'
-              }`}
-            >
-              <Eye className="w-4 h-4" />
-              <span className="hidden sm:inline">{t('header.viewer')}</span>
-            </button>
-            <button
-              onClick={() => onViewModeChange('admin')}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-all duration-200 ${
-                viewMode === 'admin'
-                  ? 'bg-[#8D784A] text-[#FEFEFE] shadow-md'
-                  : 'text-[#8D784A] hover:bg-[#CCBBA1]/20 border border-[#CCBBA1]'
-              }`}
-            >
-              <Shield className="w-4 h-4" />
-              <span className="hidden sm:inline">{t('header.admin')}</span>
+              <LogOut className="w-4 h-4" />
+              <span className="hidden sm:inline">{language === 'de' ? 'Abmelden' : 'Sign Out'}</span>
             </button>
           </div>
         </div>

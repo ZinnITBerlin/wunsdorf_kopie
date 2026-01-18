@@ -6,14 +6,28 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { MasterViewerDashboard } from './components/MasterViewerDashboard';
 import { BuildingProgress } from './components/BuildingProgress';
 import { ApartmentDetail } from './components/ApartmentDetail';
-import { LanguageProvider } from './contexts/LanguageContext';
+import { LoginPage } from './components/LoginPage';
+import { useAuth } from './contexts/AuthContext';
 
 function App() {
+  const { user, profile, loading } = useAuth();
   const [currentPage, setCurrentPage] = useState<{
     page: 'dashboard' | 'building' | 'apartment';
     id?: string;
   }>({ page: 'dashboard' });
   const [viewMode, setViewMode] = useState<'buyer' | 'admin' | 'viewer'>('buyer');
+
+  useEffect(() => {
+    if (profile?.role) {
+      if (profile.role === 'admin') {
+        setViewMode('admin');
+      } else if (profile.role === 'viewer') {
+        setViewMode('viewer');
+      } else {
+        setViewMode('buyer');
+      }
+    }
+  }, [profile]);
 
   useEffect(() => {
     const handleNavigation = () => {
@@ -43,30 +57,40 @@ function App() {
     };
   }, []);
 
-  return (
-    <LanguageProvider>
-      <div className="min-h-screen bg-white">
-        <Header viewMode={viewMode} onViewModeChange={setViewMode} />
-        <main>
-          {viewMode === 'admin' ? (
-            <AdminDashboard />
-          ) : viewMode === 'viewer' ? (
-            <MasterViewerDashboard />
-          ) : (
-            <>
-              {currentPage.page === 'dashboard' && <BuyerDashboard />}
-              {currentPage.page === 'building' && currentPage.id && (
-                <BuildingProgress buildingId={currentPage.id} />
-              )}
-              {currentPage.page === 'apartment' && currentPage.id && (
-                <ApartmentDetail apartmentId={currentPage.id} />
-              )}
-            </>
-          )}
-        </main>
-        <Footer />
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <div className="text-[#8D784A] text-lg">Loading...</div>
       </div>
-    </LanguageProvider>
+    );
+  }
+
+  if (!user) {
+    return <LoginPage />;
+  }
+
+  return (
+    <div className="min-h-screen bg-white">
+      <Header viewMode={viewMode} onViewModeChange={setViewMode} />
+      <main>
+        {viewMode === 'admin' ? (
+          <AdminDashboard />
+        ) : viewMode === 'viewer' ? (
+          <MasterViewerDashboard />
+        ) : (
+          <>
+            {currentPage.page === 'dashboard' && <BuyerDashboard />}
+            {currentPage.page === 'building' && currentPage.id && (
+              <BuildingProgress buildingId={currentPage.id} />
+            )}
+            {currentPage.page === 'apartment' && currentPage.id && (
+              <ApartmentDetail apartmentId={currentPage.id} />
+            )}
+          </>
+        )}
+      </main>
+      <Footer />
+    </div>
   );
 }
 

@@ -103,7 +103,7 @@ export function BuyerDashboard() {
     return (
       <div className="max-w-7xl mx-auto py-8 px-4">
         <div className="text-center py-12">
-          <div className="text-gray-600">Loading your data...</div>
+          <div className="text-gray-600">{t('buyer.loading')}</div>
         </div>
       </div>
     );
@@ -119,9 +119,9 @@ export function BuyerDashboard() {
         </div>
         <div className="bg-[#F5F1EA] border border-[#CCBBA1] rounded-xl p-8 text-center">
           <Home className="w-16 h-16 text-[#8D784A] mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-[#8D784A] mb-3">No Apartments Assigned</h2>
-          <p className="text-gray-700 mb-2">You don't have any apartments assigned to your account yet.</p>
-          <p className="text-gray-600">Please contact your administrator to assign apartments to your account.</p>
+          <h2 className="text-2xl font-bold text-[#8D784A] mb-3">{t('buyer.noApartmentsAssigned')}</h2>
+          <p className="text-gray-700 mb-2">{t('buyer.noApartmentsAssignedDesc')}</p>
+          <p className="text-gray-600">{t('buyer.contactAdmin')}</p>
         </div>
       </div>
     );

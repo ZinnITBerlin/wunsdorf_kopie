@@ -11,23 +11,34 @@ interface ApartmentWithBuilding extends Apartment {
   building: Building;
 }
 
-export function BuyerDashboard() {
+interface BuyerDashboardProps {
+  apartmentId?: string;
+}
+
+export function BuyerDashboard({ apartmentId }: BuyerDashboardProps) {
   const { t, language, formatNumber, formatFloor, getBuildingName, getBuildingCardDescription } = useLanguage();
   const [apartments, setApartments] = useState<ApartmentWithBuilding[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchApartments();
-  }, []);
+  }, [apartmentId]);
 
   const fetchApartments = async () => {
-    const { data, error } = await supabase
+    let query = supabase
       .from('apartments')
       .select(`
         *,
         building:buildings(*)
-      `)
-      .order('apartment_number');
+      `);
+
+    if (apartmentId) {
+      query = query.eq('id', apartmentId);
+    }
+
+    query = query.order('apartment_number');
+
+    const { data, error } = await query;
 
     if (error) {
       console.error('Error fetching apartments:', error);

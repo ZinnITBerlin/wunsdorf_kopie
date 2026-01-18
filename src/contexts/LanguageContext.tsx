@@ -44,6 +44,12 @@ const translations = {
     'buyer.noApartments': 'No Apartments Available',
     'buyer.noApartmentsDesc': 'No apartments have been added to the system yet.',
     'buyer.projectViewAlt': 'Project View',
+    'buyer.selectBuilding': 'Select a Building',
+    'buyer.selectBuildingDesc': 'Choose a building to view its apartments',
+    'buyer.viewApartments': 'View Apartments',
+    'buyer.selectApartmentDesc': 'Choose an apartment to view its details',
+    'buyer.backToBuildings': 'Back to Buildings',
+    'buyer.viewDetails': 'View Details',
 
     // Admin Dashboard
     'admin.title': 'Admin Dashboard',
@@ -149,6 +155,12 @@ const translations = {
     'buyer.noApartments': 'Keine Wohnungen verfügbar',
     'buyer.noApartmentsDesc': 'Es wurden noch keine Wohnungen zum System hinzugefügt.',
     'buyer.projectViewAlt': 'Projektansicht',
+    'buyer.selectBuilding': 'Wählen Sie ein Gebäude',
+    'buyer.selectBuildingDesc': 'Wählen Sie ein Gebäude, um die Wohnungen anzuzeigen',
+    'buyer.viewApartments': 'Wohnungen ansehen',
+    'buyer.selectApartmentDesc': 'Wählen Sie eine Wohnung, um deren Details anzuzeigen',
+    'buyer.backToBuildings': 'Zurück zu den Gebäuden',
+    'buyer.viewDetails': 'Details ansehen',
 
     // Admin Dashboard
     'admin.title': 'Admin Dashboard',

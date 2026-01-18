@@ -1,7 +1,7 @@
 import { useEffect, useState, FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Database } from '../lib/database.types';
-import { Building2, DoorOpen, Upload, Trash2, Users, Settings, Image as ImageIcon, UserPlus, X } from 'lucide-react';
+import { Building2, DoorOpen, Upload, Trash2, Users, Settings, Image as ImageIcon, UserPlus, X, Edit2 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 type Building = Database['public']['Tables']['buildings']['Row'];
@@ -42,6 +42,16 @@ export function AdminDashboard() {
   const [selectedApartments, setSelectedApartments] = useState<string[]>([]);
   const [selectedBuildingForUser, setSelectedBuildingForUser] = useState<string>('');
   const [creatingUser, setCreatingUser] = useState(false);
+
+  const [showEditUser, setShowEditUser] = useState(false);
+  const [editingUser, setEditingUser] = useState<UserWithApartments | null>(null);
+  const [editUserName, setEditUserName] = useState('');
+  const [editUserEmail, setEditUserEmail] = useState('');
+  const [editUserPassword, setEditUserPassword] = useState('');
+  const [editUserRole, setEditUserRole] = useState<'buyer' | 'viewer' | 'admin'>('buyer');
+  const [editSelectedApartments, setEditSelectedApartments] = useState<string[]>([]);
+  const [editSelectedBuilding, setEditSelectedBuilding] = useState<string>('');
+  const [updatingUser, setUpdatingUser] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -249,6 +259,125 @@ export function AdminDashboard() {
         ? prev.filter(id => id !== aptId)
         : [...prev, aptId]
     );
+  };
+
+  const handleEditToggleApartment = (aptId: string) => {
+    setEditSelectedApartments(prev =>
+      prev.includes(aptId)
+        ? prev.filter(id => id !== aptId)
+        : [...prev, aptId]
+    );
+  };
+
+  const handleEditUser = (profile: UserWithApartments) => {
+    setEditingUser(profile);
+    setEditUserName(profile.full_name);
+    setEditUserEmail(profile.email);
+    setEditUserPassword('');
+    setEditUserRole(profile.role as 'buyer' | 'viewer' | 'admin');
+
+    const apartmentIds = profile.apartments?.map(apt => apt.id) || [];
+    setEditSelectedApartments(apartmentIds);
+
+    if (apartmentIds.length > 0 && profile.apartments && profile.apartments.length > 0) {
+      setEditSelectedBuilding(profile.apartments[0].building_id);
+    } else {
+      setEditSelectedBuilding('');
+    }
+
+    setShowEditUser(true);
+  };
+
+  const handleUpdateUser = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!editingUser) return;
+
+    setUpdatingUser(true);
+
+    try {
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update({
+          full_name: editUserName,
+          email: editUserEmail,
+          role: editUserRole,
+        })
+        .eq('id', editingUser.id);
+
+      if (profileError) throw profileError;
+
+      if (editUserPassword) {
+        const { error: authError } = await supabase.auth.admin.updateUserById(
+          editingUser.id,
+          { password: editUserPassword }
+        );
+        if (authError) console.error('Password update error:', authError);
+      }
+
+      const { error: deleteError } = await supabase
+        .from('user_apartments')
+        .delete()
+        .eq('user_id', editingUser.id);
+
+      if (deleteError) throw deleteError;
+
+      if (editSelectedApartments.length > 0) {
+        const assignments = editSelectedApartments.map(aptId => ({
+          user_id: editingUser.id,
+          apartment_id: aptId,
+        }));
+
+        const { error: assignError } = await supabase
+          .from('user_apartments')
+          .insert(assignments);
+
+        if (assignError) throw assignError;
+      }
+
+      alert('User updated successfully!');
+      setShowEditUser(false);
+      setEditingUser(null);
+      fetchData();
+    } catch (error: any) {
+      console.error('Update user error:', error);
+      alert(`Failed to update user: ${error.message || 'Unknown error'}`);
+    } finally {
+      setUpdatingUser(false);
+    }
+  };
+
+  const handleDeleteUser = async (profile: UserWithApartments) => {
+    if (!confirm(`Are you sure you want to delete user "${profile.full_name}"? This action cannot be undone.`)) {
+      return;
+    }
+
+    try {
+      const { error: deleteAssignmentsError } = await supabase
+        .from('user_apartments')
+        .delete()
+        .eq('user_id', profile.id);
+
+      if (deleteAssignmentsError) throw deleteAssignmentsError;
+
+      const { error: deleteProfileError } = await supabase
+        .from('profiles')
+        .delete()
+        .eq('id', profile.id);
+
+      if (deleteProfileError) throw deleteProfileError;
+
+      const { error: deleteAuthError } = await supabase.auth.admin.deleteUser(profile.id);
+
+      if (deleteAuthError) {
+        console.error('Auth user delete error:', deleteAuthError);
+      }
+
+      alert('User deleted successfully!');
+      fetchData();
+    } catch (error: any) {
+      console.error('Delete user error:', error);
+      alert(`Failed to delete user: ${error.message || 'Unknown error'}`);
+    }
   };
 
   const filteredApartments = selectedBuilding
@@ -633,6 +762,118 @@ export function AdminDashboard() {
             </div>
           )}
 
+          {showEditUser && editingUser && (
+            <div className="mb-8 p-6 bg-[#CCBBA1]/10 border border-[#CCBBA1] rounded-xl">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-bold text-[#8D784A]">Edit User</h3>
+                <button
+                  onClick={() => {
+                    setShowEditUser(false);
+                    setEditingUser(null);
+                  }}
+                  className="p-1 hover:bg-[#CCBBA1]/20 rounded"
+                >
+                  <X className="w-5 h-5 text-[#8D784A]" />
+                </button>
+              </div>
+              <form onSubmit={handleUpdateUser} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-[#8D784A] mb-1">{t('admin.fullName')}</label>
+                  <input
+                    type="text"
+                    value={editUserName}
+                    onChange={(e) => setEditUserName(e.target.value)}
+                    required
+                    className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-[#8D784A] mb-1">{t('admin.email')}</label>
+                  <input
+                    type="email"
+                    value={editUserEmail}
+                    onChange={(e) => setEditUserEmail(e.target.value)}
+                    required
+                    className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-[#8D784A] mb-1">{t('admin.password')} (leave blank to keep current)</label>
+                  <input
+                    type="password"
+                    value={editUserPassword}
+                    onChange={(e) => setEditUserPassword(e.target.value)}
+                    minLength={6}
+                    className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-[#8D784A] mb-1">{t('admin.role')}</label>
+                  <select
+                    value={editUserRole}
+                    onChange={(e) => setEditUserRole(e.target.value as 'buyer' | 'viewer' | 'admin')}
+                    className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                  >
+                    <option value="buyer">{t('admin.buyer')}</option>
+                    <option value="viewer">{t('admin.viewer')}</option>
+                    <option value="admin">{t('admin.adminRole')}</option>
+                  </select>
+                </div>
+                {editUserRole === 'buyer' && (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-[#8D784A] mb-2">{t('buyer.building')}</label>
+                      <select
+                        value={editSelectedBuilding}
+                        onChange={(e) => {
+                          setEditSelectedBuilding(e.target.value);
+                          setEditSelectedApartments([]);
+                        }}
+                        className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                      >
+                        <option value="">{t('admin.selectBuildingFirst')}</option>
+                        {buildings.map((building) => (
+                          <option key={building.id} value={building.id}>
+                            {building.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {editSelectedBuilding && (
+                      <div>
+                        <label className="block text-sm font-medium text-[#8D784A] mb-2">{t('admin.assignApartments')}</label>
+                        <div className="max-h-60 overflow-y-auto border border-[#CCBBA1] rounded-lg p-3 space-y-2">
+                          {apartments
+                            .filter(apt => apt.building_id === editSelectedBuilding)
+                            .map((apt) => (
+                              <label key={apt.id} className="flex items-center gap-2 p-2 hover:bg-[#CCBBA1]/10 rounded cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={editSelectedApartments.includes(apt.id)}
+                                  onChange={() => handleEditToggleApartment(apt.id)}
+                                  className="text-[#8D784A]"
+                                />
+                                <span className="text-sm text-[#8D784A]">
+                                  {t('buyer.apartment')} {apt.apartment_number} - {formatFloor(apt.etage)} - {formatNumber(apt.wohnflache)}m²
+                                </span>
+                              </label>
+                            ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+                <button
+                  type="submit"
+                  disabled={updatingUser}
+                  className="w-full bg-[#8D784A] text-[#FEFEFE] py-3 rounded-lg font-semibold hover:bg-[#6d5e3a] transition-colors disabled:opacity-50"
+                >
+                  {updatingUser ? 'Updating...' : 'Update User'}
+                </button>
+              </form>
+            </div>
+          )}
+
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-[#CCBBA1]/10 border-b border-[#CCBBA1]">
@@ -642,6 +883,7 @@ export function AdminDashboard() {
                   <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.role')}</th>
                   <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.apartmentsColumn')}</th>
                   <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.created')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#CCBBA1]">
@@ -675,6 +917,24 @@ export function AdminDashboard() {
                     </td>
                     <td className="px-4 py-3 text-sm text-[#8D784A]">
                       {new Date(profile.created_at).toLocaleDateString()}
+                    </td>
+                    <td className="px-4 py-3 text-sm">
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => handleEditUser(profile)}
+                          className="p-2 text-[#8D784A] hover:bg-[#CCBBA1]/20 rounded-lg transition-colors"
+                          title="Edit user"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteUser(profile)}
+                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          title="Delete user"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

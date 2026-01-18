@@ -6,6 +6,8 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { MasterViewerDashboard } from './components/MasterViewerDashboard';
 import { BuildingProgress } from './components/BuildingProgress';
 import { ApartmentDetail } from './components/ApartmentDetail';
+import { BuildingSelection } from './components/BuildingSelection';
+import { ApartmentSelection } from './components/ApartmentSelection';
 import { LoginPage } from './components/LoginPage';
 import { useAuth } from './contexts/AuthContext';
 
@@ -16,6 +18,11 @@ function App() {
     id?: string;
   }>({ page: 'dashboard' });
   const [viewMode, setViewMode] = useState<'buyer' | 'admin' | 'viewer'>('buyer');
+  const [buyerNavState, setBuyerNavState] = useState<{
+    stage: 'buildings' | 'apartments' | 'dashboard';
+    selectedBuildingId?: string;
+    selectedApartmentId?: string;
+  }>({ stage: 'buildings' });
 
   useEffect(() => {
     if (profile?.role) {
@@ -25,9 +32,36 @@ function App() {
         setViewMode('viewer');
       } else {
         setViewMode('buyer');
+        setBuyerNavState({ stage: 'dashboard' });
       }
     }
   }, [profile]);
+
+  const handleViewModeChange = (mode: 'buyer' | 'admin' | 'viewer') => {
+    setViewMode(mode);
+    if (mode === 'buyer' && profile?.role === 'admin') {
+      setBuyerNavState({ stage: 'buildings' });
+    } else if (mode === 'buyer' && profile?.role === 'buyer') {
+      setBuyerNavState({ stage: 'dashboard' });
+    }
+    setCurrentPage({ page: 'dashboard' });
+  };
+
+  const handleBuildingSelect = (buildingId: string) => {
+    setBuyerNavState({ stage: 'apartments', selectedBuildingId: buildingId });
+  };
+
+  const handleApartmentSelect = (apartmentId: string) => {
+    setBuyerNavState({
+      stage: 'dashboard',
+      selectedBuildingId: buyerNavState.selectedBuildingId,
+      selectedApartmentId: apartmentId
+    });
+  };
+
+  const handleBackToBuildings = () => {
+    setBuyerNavState({ stage: 'buildings' });
+  };
 
   useEffect(() => {
     const handleNavigation = () => {
@@ -71,7 +105,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Header viewMode={viewMode} onViewModeChange={setViewMode} />
+      <Header viewMode={viewMode} onViewModeChange={handleViewModeChange} />
       <main>
         {viewMode === 'admin' ? (
           <AdminDashboard />
@@ -79,12 +113,42 @@ function App() {
           <MasterViewerDashboard />
         ) : (
           <>
-            {currentPage.page === 'dashboard' && <BuyerDashboard />}
-            {currentPage.page === 'building' && currentPage.id && (
-              <BuildingProgress buildingId={currentPage.id} />
-            )}
-            {currentPage.page === 'apartment' && currentPage.id && (
-              <ApartmentDetail apartmentId={currentPage.id} />
+            {profile?.role === 'admin' ? (
+              <>
+                {buyerNavState.stage === 'buildings' && (
+                  <BuildingSelection onBuildingSelect={handleBuildingSelect} />
+                )}
+                {buyerNavState.stage === 'apartments' && buyerNavState.selectedBuildingId && (
+                  <ApartmentSelection
+                    buildingId={buyerNavState.selectedBuildingId}
+                    onApartmentSelect={handleApartmentSelect}
+                    onBack={handleBackToBuildings}
+                  />
+                )}
+                {buyerNavState.stage === 'dashboard' && buyerNavState.selectedApartmentId && (
+                  <>
+                    {currentPage.page === 'dashboard' && (
+                      <BuyerDashboard apartmentId={buyerNavState.selectedApartmentId} />
+                    )}
+                    {currentPage.page === 'building' && currentPage.id && (
+                      <BuildingProgress buildingId={currentPage.id} />
+                    )}
+                    {currentPage.page === 'apartment' && currentPage.id && (
+                      <ApartmentDetail apartmentId={currentPage.id} />
+                    )}
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                {currentPage.page === 'dashboard' && <BuyerDashboard />}
+                {currentPage.page === 'building' && currentPage.id && (
+                  <BuildingProgress buildingId={currentPage.id} />
+                )}
+                {currentPage.page === 'apartment' && currentPage.id && (
+                  <ApartmentDetail apartmentId={currentPage.id} />
+                )}
+              </>
             )}
           </>
         )}

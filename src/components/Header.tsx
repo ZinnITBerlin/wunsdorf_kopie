@@ -1,15 +1,22 @@
 import { useState } from 'react';
-import { User, Shield, Globe, ChevronDown, Eye } from 'lucide-react';
+import { User, Globe, ChevronDown, LogOut } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useAuth } from '../contexts/AuthContext';
 
-interface HeaderProps {
-  viewMode: 'buyer' | 'admin' | 'viewer';
-  onViewModeChange: (mode: 'buyer' | 'admin' | 'viewer') => void;
-}
-
-export function Header({ viewMode, onViewModeChange }: HeaderProps) {
+export function Header() {
   const { language, setLanguage, t } = useLanguage();
+  const { user, profile, signOut } = useAuth();
   const [isLangOpen, setIsLangOpen] = useState(false);
+
+  // Helper to get role display name
+  const getRoleDisplayName = (role: string) => {
+    switch (role) {
+      case 'buyer': return t('header.buyer');
+      case 'admin': return t('header.admin');
+      case 'viewer': return t('header.viewer');
+      default: return role;
+    }
+  };
 
   return (
     <header className="bg-white shadow-sm border-b border-[#CCBBA1]">
@@ -23,7 +30,37 @@ export function Header({ viewMode, onViewModeChange }: HeaderProps) {
             />
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
+            {user && profile ? (
+              <>
+                {/* User Info */}
+                <div className="hidden md:flex items-center space-x-3 bg-[#CCBBA1]/10 px-4 py-2 rounded-lg">
+                  <User className="h-4 w-4 text-[#8D784A]" />
+                  <div className="flex flex-col">
+                    <span className="text-sm font-medium text-gray-700">
+                      {profile.full_name || profile.email.split('@')[0]}
+                    </span>
+                    <span className="text-xs text-gray-500">
+                      {profile.email}
+                    </span>
+                  </div>
+                  <span className="px-2 py-1 bg-[#8D784A]/10 text-[#8D784A] text-xs font-medium rounded-full">
+                    {getRoleDisplayName(profile.role)}
+                  </span>
+                </div>
+
+                {/* Logout Button */}
+                <button
+                  onClick={() => signOut()}
+                  className="inline-flex items-center px-4 py-2.5 border border-[#CCBBA1] text-sm font-medium rounded-lg text-[#8D784A] hover:bg-[#CCBBA1]/10 transition-colors"
+                >
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Logout
+                </button>
+              </>
+            ) : null}
+
+            {/* Language Selector */}
             <div className="relative">
               <button
                 onClick={() => setIsLangOpen(!isLangOpen)}
@@ -64,39 +101,6 @@ export function Header({ viewMode, onViewModeChange }: HeaderProps) {
                 </div>
               )}
             </div>
-            <button
-              onClick={() => onViewModeChange('buyer')}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-all duration-200 ${
-                viewMode === 'buyer'
-                  ? 'bg-[#8D784A] text-[#FEFEFE] shadow-md'
-                  : 'text-[#8D784A] hover:bg-[#CCBBA1]/20 border border-[#CCBBA1]'
-              }`}
-            >
-              <User className="w-4 h-4" />
-              <span className="hidden sm:inline">{t('header.buyer')}</span>
-            </button>
-            <button
-              onClick={() => onViewModeChange('viewer')}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-all duration-200 ${
-                viewMode === 'viewer'
-                  ? 'bg-[#8D784A] text-[#FEFEFE] shadow-md'
-                  : 'text-[#8D784A] hover:bg-[#CCBBA1]/20 border border-[#CCBBA1]'
-              }`}
-            >
-              <Eye className="w-4 h-4" />
-              <span className="hidden sm:inline">{t('header.viewer')}</span>
-            </button>
-            <button
-              onClick={() => onViewModeChange('admin')}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-all duration-200 ${
-                viewMode === 'admin'
-                  ? 'bg-[#8D784A] text-[#FEFEFE] shadow-md'
-                  : 'text-[#8D784A] hover:bg-[#CCBBA1]/20 border border-[#CCBBA1]'
-              }`}
-            >
-              <Shield className="w-4 h-4" />
-              <span className="hidden sm:inline">{t('header.admin')}</span>
-            </button>
           </div>
         </div>
       </div>

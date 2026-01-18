@@ -46,6 +46,8 @@ function AppContent() {
     };
   }, []);
 
+  console.log('App Content State:', { user, profile, loading });
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -55,91 +57,72 @@ function AppContent() {
   }
 
   if (!user) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-        <LoginPage />
-      </div>
-    );
+    return <LoginPage />;
   }
 
   if (!profile) {
+    // Give it one more try after a delay
+    setTimeout(() => window.location.reload(), 2000);
+    
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="max-w-md w-full bg-white rounded-xl shadow-lg p-8 text-center">
-          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg className="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">Profile Not Found</h2>
+          <h2 className="text-2xl font-bold text-gray-800 mb-2">Setting Up Your Profile</h2>
           <p className="text-gray-600 mb-6">
-            Your account exists but we couldn't load your profile. This is usually automatically fixed.
+            Your account is being configured. This will only take a moment...
           </p>
-          <div className="space-y-4">
-            <button
-              onClick={() => window.location.reload()}
-              className="w-full bg-[#8D784A] text-white py-3 rounded-lg font-medium hover:bg-[#005a7a] transition-colors"
-            >
-              Try Again
-            </button>
-            <button
-              onClick={() => signOut()}
-              className="w-full border border-gray-300 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-50 transition-colors"
-            >
-              Sign Out
-            </button>
+          <div className="animate-pulse">
+            <div className="h-2 bg-gray-200 rounded mb-4"></div>
+            <div className="h-2 bg-gray-200 rounded mb-4"></div>
           </div>
           <p className="mt-6 text-sm text-gray-500">
-            If the problem persists, please contact support at:<br />
-            <a href="mailto:zos@gg-projekte.com" className="text-[#8D784A] hover:underline">
-              zos@gg-projekte.com
-            </a>
+            Page will refresh automatically
           </p>
         </div>
       </div>
     );
   }
 
-  // Debug: Log user info
-  console.log('User:', user.email);
-  console.log('Profile:', profile);
-  console.log('Role:', profile?.role);
-
-  // Show appropriate dashboard based on role
-  const renderContent = () => {
-    switch (profile.role) {
-      case 'admin':
-        return <AdminDashboard />;
-      case 'viewer':
-        return <MasterViewerDashboard />;
-      case 'buyer':
-        // Buyer sees their apartment only
-        if (currentPage.page === 'dashboard') {
-          return <BuyerDashboard />;
-        } else if (currentPage.page === 'building' && currentPage.id) {
-          return <BuildingProgress buildingId={currentPage.id} />;
-        } else if (currentPage.page === 'apartment' && currentPage.id) {
-          return <ApartmentDetail apartmentId={currentPage.id} />;
-        }
-        return <BuyerDashboard />;
-      default:
-        return <div>Unknown role: {profile.role}. Please contact admin.</div>;
-    }
-  };
+  // Determine which view to show
+  let content;
+  
+  switch (profile.role) {
+    case 'admin':
+      content = <AdminDashboard />;
+      break;
+    case 'viewer':
+      content = <MasterViewerDashboard />;
+      break;
+    case 'buyer':
+    default:
+      if (currentPage.page === 'dashboard') {
+        content = <BuyerDashboard />;
+      } else if (currentPage.page === 'building' && currentPage.id) {
+        content = <BuildingProgress buildingId={currentPage.id} />;
+      } else if (currentPage.page === 'apartment' && currentPage.id) {
+        content = <ApartmentDetail apartmentId={currentPage.id} />;
+      } else {
+        content = <BuyerDashboard />;
+      }
+      break;
+  }
 
   return (
     <div className="min-h-screen bg-white">
       <Header />
-      <main>
-        {renderContent()}
-      </main>
+      <main>{content}</main>
       <Footer />
     </div>
   );
 }
 
 // This is the wrapper that provides all contexts
-function AppWithProviders() {
+export default function App() {
   return (
     <AuthProvider>
       <LanguageProvider>
@@ -148,5 +131,3 @@ function AppWithProviders() {
     </AuthProvider>
   );
 }
-
-export default AppWithProviders;

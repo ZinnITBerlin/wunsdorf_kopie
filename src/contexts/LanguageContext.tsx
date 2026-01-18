@@ -20,12 +20,6 @@ const translations = {
     'header.admin': 'Admin',
     'header.viewer': 'Viewer',
 
-    // App
-    'app.loading': 'Loading...',
-    'app.viewMode': 'View Mode:',
-    'app.adminDashboard': 'Admin Dashboard',
-    'app.apartmentsView': 'Apartments View (All 50)',
-
     // Footer
     'footer.contact': 'CONTACT US',
 
@@ -49,10 +43,6 @@ const translations = {
     'buyer.projectDesc4': 'This also applies to the 5 new multi-family houses, whose provisional designation is "Houses 11-15".',
     'buyer.noApartments': 'No Apartments Available',
     'buyer.noApartmentsDesc': 'No apartments have been added to the system yet.',
-    'buyer.noApartmentsAssigned': 'No Apartments Assigned',
-    'buyer.noApartmentsAssignedDesc': 'You don\'t have any apartments assigned to your account yet.',
-    'buyer.contactAdmin': 'Please contact your administrator to assign apartments to your account.',
-    'buyer.loading': 'Loading your data...',
     'buyer.projectViewAlt': 'Project View',
 
     // Admin Dashboard
@@ -85,8 +75,6 @@ const translations = {
     'admin.email': 'Email',
     'admin.role': 'Role',
     'admin.created': 'Created',
-    'admin.cancel': 'Cancel',
-    'admin.actions': 'Actions',
 
     // Viewer Dashboard
     'viewer.title': 'Viewer Dashboard',
@@ -137,12 +125,6 @@ const translations = {
     'header.admin': 'Admin',
     'header.viewer': 'Besucher',
 
-    // App
-    'app.loading': 'Laden...',
-    'app.viewMode': 'Ansicht:',
-    'app.adminDashboard': 'Admin Dashboard',
-    'app.apartmentsView': 'Wohnungsansicht (Alle 50)',
-
     // Footer
     'footer.contact': 'KONTAKTIEREN SIE UNS',
 
@@ -166,10 +148,6 @@ const translations = {
     'buyer.projectDesc4': 'So auch für die 5 Neubau-Mehrfamilienhäuser, deren vorläufige Bezeichnung „Häuser 11-15" lautet.',
     'buyer.noApartments': 'Keine Wohnungen verfügbar',
     'buyer.noApartmentsDesc': 'Es wurden noch keine Wohnungen zum System hinzugefügt.',
-    'buyer.noApartmentsAssigned': 'Keine Wohnungen zugewiesen',
-    'buyer.noApartmentsAssignedDesc': 'Sie haben noch keine Wohnungen zugewiesen bekommen.',
-    'buyer.contactAdmin': 'Bitte kontaktieren Sie Ihren Administrator, um Wohnungen zuzuweisen.',
-    'buyer.loading': 'Ihre Daten werden geladen...',
     'buyer.projectViewAlt': 'Projektansicht',
 
     // Admin Dashboard
@@ -214,8 +192,6 @@ const translations = {
     'admin.buyer': 'Käufer',
     'admin.viewer': 'Besucher',
     'admin.adminRole': 'Admin',
-    'admin.cancel': 'Abbrechen',
-    'admin.actions': 'Aktionen',
 
     // Viewer Dashboard
     'viewer.title': 'Besucher Dashboard',

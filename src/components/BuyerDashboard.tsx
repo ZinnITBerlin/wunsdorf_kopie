@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Database } from '../lib/database.types';
-import { Building2, Home, ChevronRight, Ruler, DoorOpen } from 'lucide-react';
+import { Building2, Home, ChevronRight, Ruler, DoorOpen, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 type Apartment = Database['public']['Tables']['apartments']['Row'];
@@ -13,9 +13,10 @@ interface ApartmentWithBuilding extends Apartment {
 
 interface BuyerDashboardProps {
   apartmentId?: string;
+  onBack?: () => void;
 }
 
-export function BuyerDashboard({ apartmentId }: BuyerDashboardProps) {
+export function BuyerDashboard({ apartmentId, onBack }: BuyerDashboardProps) {
   const { t, language, formatNumber, formatFloor, getBuildingName, getBuildingCardDescription } = useLanguage();
   const [apartments, setApartments] = useState<ApartmentWithBuilding[]>([]);
   const [loading, setLoading] = useState(true);
@@ -25,25 +26,62 @@ export function BuyerDashboard({ apartmentId }: BuyerDashboardProps) {
   }, [apartmentId]);
 
   const fetchApartments = async () => {
-    let query = supabase
-      .from('apartments')
-      .select(`
-        *,
-        building:buildings(*)
-      `);
-
     if (apartmentId) {
-      query = query.eq('id', apartmentId);
-    }
+      const { data, error } = await supabase
+        .from('apartments')
+        .select(`
+          *,
+          building:buildings(*)
+        `)
+        .eq('id', apartmentId)
+        .order('apartment_number');
 
-    query = query.order('apartment_number');
+      if (error) {
+        console.error('Error fetching apartments:', error);
+      } else if (data) {
+        setApartments(data as ApartmentWithBuilding[]);
+      }
+    } else {
+      const { data: { user } } = await supabase.auth.getUser();
 
-    const { data, error } = await query;
+      if (!user) {
+        setLoading(false);
+        return;
+      }
 
-    if (error) {
-      console.error('Error fetching apartments:', error);
-    } else if (data) {
-      setApartments(data as ApartmentWithBuilding[]);
+      const { data: userApartments, error: uaError } = await supabase
+        .from('user_apartments')
+        .select('apartment_id')
+        .eq('user_id', user.id);
+
+      if (uaError) {
+        console.error('Error fetching user apartments:', uaError);
+        setLoading(false);
+        return;
+      }
+
+      if (!userApartments || userApartments.length === 0) {
+        setApartments([]);
+        setLoading(false);
+        return;
+      }
+
+      const apartmentIds = userApartments.map(ua => ua.apartment_id);
+
+      const { data, error } = await supabase
+        .from('apartments')
+        .select(`
+          *,
+          building:buildings(*)
+        `)
+        .in('id', apartmentIds)
+        .order('apartment_number');
+
+      if (error) {
+        console.error('Error fetching apartments:', error);
+      } else if (data) {
+        setApartments(data as ApartmentWithBuilding[]);
+      }
     }
 
     setLoading(false);
@@ -75,6 +113,16 @@ export function BuyerDashboard({ apartmentId }: BuyerDashboardProps) {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      {onBack && (
+        <button
+          onClick={onBack}
+          className="flex items-center gap-2 text-[#8D784A] hover:text-[#6d5e3a] mb-8 transition-colors"
+        >
+          <ArrowLeft className="w-5 h-5" />
+          <span className="font-medium">{t('buyer.backToBuildings')}</span>
+        </button>
+      )}
+
       <div className="mb-12">
         <h1 className="text-4xl font-bold text-[#8D784A] mb-3">{t('buyer.welcome')}</h1>
         <p className="text-lg text-[#8D784A]">{t('buyer.subtitle')}</p>

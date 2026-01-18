@@ -61,6 +61,11 @@ function App() {
 
   const handleBackToBuildings = () => {
     setBuyerNavState({ stage: 'buildings' });
+    setCurrentPage({ page: 'dashboard' });
+  };
+
+  const handleBackToApartmentDashboard = () => {
+    setCurrentPage({ page: 'dashboard' });
   };
 
   useEffect(() => {
@@ -128,13 +133,20 @@ function App() {
                 {buyerNavState.stage === 'dashboard' && buyerNavState.selectedApartmentId && (
                   <>
                     {currentPage.page === 'dashboard' && (
-                      <BuyerDashboard apartmentId={buyerNavState.selectedApartmentId} />
+                      <BuyerDashboard
+                        apartmentId={buyerNavState.selectedApartmentId}
+                        onBack={handleBackToBuildings}
+                      />
                     )}
                     {currentPage.page === 'building' && currentPage.id && (
-                      <BuildingProgress buildingId={currentPage.id} />
+                      <BuildingProgress
+                        buildingId={currentPage.id}
+                      />
                     )}
                     {currentPage.page === 'apartment' && currentPage.id && (
-                      <ApartmentDetail apartmentId={currentPage.id} />
+                      <ApartmentDetail
+                        apartmentId={currentPage.id}
+                      />
                     )}
                   </>
                 )}

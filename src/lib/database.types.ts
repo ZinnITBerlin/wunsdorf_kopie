@@ -14,7 +14,8 @@ export interface Database {
           id: string
           email: string
           full_name: string
-          role: 'buyer' | 'admin'
+          role: 'buyer' | 'admin' | 'viewer'
+          apartment_id: string | null
           created_at: string
           updated_at: string
         }
@@ -22,7 +23,8 @@ export interface Database {
           id: string
           email: string
           full_name: string
-          role?: 'buyer' | 'admin'
+          role?: 'buyer' | 'admin' | 'viewer'
+          apartment_id?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -30,7 +32,8 @@ export interface Database {
           id?: string
           email?: string
           full_name?: string
-          role?: 'buyer' | 'admin'
+          role?: 'buyer' | 'admin' | 'viewer'
+          apartment_id?: string | null
           created_at?: string
           updated_at?: string
         }

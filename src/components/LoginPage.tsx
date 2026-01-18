@@ -1,7 +1,7 @@
 import { useState, FormEvent } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Building2 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../lib/supabase'; // Add this import
 
 export function LoginPage() {
   const [email, setEmail] = useState('');
@@ -14,17 +14,6 @@ export function LoginPage() {
   const [isSignUp, setIsSignUp] = useState(false);
   const [fullName, setFullName] = useState('');
 
-  // Function to check if user already exists
-  const checkUserExists = async (email: string) => {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('email', email)
-      .maybeSingle();
-    
-    return { exists: !!data, error };
-  };
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
@@ -32,62 +21,30 @@ export function LoginPage() {
 
     if (isSignUp) {
       // SIGN UP FLOW
-      try {
-        // Check if user already exists
-        const { exists } = await checkUserExists(email);
-        if (exists) {
-          setError('User with this email already exists. Please sign in instead.');
-          setLoading(false);
-          setIsSignUp(false); // Switch to sign in
-          return;
-        }
-
-        console.log('Sign up attempt with:', { email, password });
-        const { data, error: signUpError } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              full_name: fullName,
-            },
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: fullName,
           },
-        });
+        },
+      });
 
-        console.log('Sign up response:', { data, error: signUpError });
-
-        if (signUpError) {
-          setError(`Sign up failed: ${signUpError.message}`);
-          setLoading(false);
-          return;
-        }
-
-        if (data.user) {
-          // Show success message instead of auto-login
-          setError(`Account created successfully! Please sign in.`);
-          setIsSignUp(false); // Switch back to sign in
-          setEmail(email); // Keep email filled
-          setPassword(''); // Clear password
-          setFullName('');
-        }
-      } catch (err: any) {
-        setError(`Error: ${err.message}`);
-      }
-    } else {
-      // SIGN IN FLOW
-      try {
+      if (error) {
+        setError(error.message);
+      } else if (data.user) {
+        // After signup, immediately sign in
         const { error: signInError } = await signIn(email, password);
         if (signInError) {
-          // More specific error messages
-          if (signInError.message.includes('Invalid login credentials')) {
-            setError('Invalid email or password');
-          } else if (signInError.message.includes('Email not confirmed')) {
-            setError('Please check your email to confirm your account');
-          } else {
-            setError(`Sign in failed: ${signInError.message}`);
-          }
+          setError('Account created but failed to sign in. Please try logging in.');
         }
-      } catch (err: any) {
-        setError(`Error: ${err.message}`);
+      }
+    } else {
+      // SIGN IN FLOW (existing code)
+      const { error } = await signIn(email, password);
+      if (error) {
+        setError('Invalid email or password');
       }
     }
     
@@ -136,17 +93,8 @@ export function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-6">
             {error && (
-              <div className={`px-4 py-3 rounded-lg text-sm ${
-                error.includes('successfully') 
-                  ? 'bg-green-50 border border-green-200 text-green-700'
-                  : 'bg-red-50 border border-red-200 text-red-700'
-              }`}>
+              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
                 {error}
-                {error.includes('successfully') && (
-                  <div className="mt-2 text-xs">
-                    Your account has been created. You can now sign in.
-                  </div>
-                )}
               </div>
             )}
 

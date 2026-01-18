@@ -8,21 +8,26 @@ type Profile = Database['public']['Tables']['profiles']['Row'];
 type Apartment = Database['public']['Tables']['apartments']['Row'];
 type BuildingType = Database['public']['Tables']['buildings']['Row'];
 
+interface UserWithApartments extends Profile {
+  apartments: (Apartment & { building: BuildingType })[];
+}
+
 export function UserManagement() {
   const { t } = useLanguage();
-  const [users, setUsers] = useState<(Profile & { apartment?: Apartment & { building?: BuildingType } })[]>([]);
+  const [users, setUsers] = useState<UserWithApartments[]>([]);
   const [apartments, setApartments] = useState<Apartment[]>([]);
   const [buildings, setBuildings] = useState<BuildingType[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
-  const [editingData, setEditingData] = useState<{ role?: string; apartment_id?: string | null }>({});
+  const [editingData, setEditingData] = useState<{ role?: string; apartmentIds?: string[] }>({});
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [showEditApartments, setShowEditApartments] = useState(false);
   const [newUser, setNewUser] = useState({
     email: '',
     password: '',
     full_name: '',
     role: 'buyer' as 'buyer' | 'admin' | 'viewer',
-    apartment_id: '',
+    apartmentIds: [] as string[],
   });
 
   useEffect(() => {
@@ -32,30 +37,51 @@ export function UserManagement() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      
-      // Fetch users with their apartment and building info
+
       const { data: usersData, error: usersError } = await supabase
         .from('profiles')
-        .select('*, apartment:apartments(*, building:buildings(*))');
-        
+        .select('*')
+        .order('created_at', { ascending: false });
+
       if (usersError) throw usersError;
-      setUsers(usersData || []);
-      
-      // Fetch all apartments for assignment
+
+      const usersWithApartments: UserWithApartments[] = await Promise.all(
+        (usersData || []).map(async (user) => {
+          const { data: userApts } = await supabase
+            .from('user_apartments')
+            .select('apartment_id')
+            .eq('user_id', user.id);
+
+          const apartmentIds = userApts?.map(ua => ua.apartment_id) || [];
+
+          if (apartmentIds.length > 0) {
+            const { data: apts } = await supabase
+              .from('apartments')
+              .select('*, building:buildings(*)')
+              .in('id', apartmentIds);
+
+            return { ...user, apartments: apts || [] };
+          }
+
+          return { ...user, apartments: [] };
+        })
+      );
+
+      setUsers(usersWithApartments);
+
       const { data: apartmentsData, error: aptError } = await supabase
         .from('apartments')
         .select('*')
         .order('apartment_number');
-        
+
       if (aptError) throw aptError;
       setApartments(apartmentsData || []);
-      
-      // Fetch buildings
+
       const { data: buildingsData, error: bldError } = await supabase
         .from('buildings')
         .select('*')
         .order('display_order');
-        
+
       if (bldError) throw bldError;
       setBuildings(buildingsData || []);
     } catch (error) {
@@ -67,7 +93,11 @@ export function UserManagement() {
 
   const handleCreateUser = async () => {
     try {
-      // First create auth user
+      if (!newUser.email || !newUser.password || !newUser.full_name) {
+        alert('Please fill in all required fields');
+        return;
+      }
+
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: newUser.email,
         password: newUser.password,
@@ -77,11 +107,10 @@ export function UserManagement() {
           },
         },
       });
-      
+
       if (authError) throw authError;
       if (!authData.user) throw new Error('No user created');
-      
-      // Create profile with role
+
       const { error: profileError } = await supabase
         .from('profiles')
         .insert([{
@@ -89,41 +118,51 @@ export function UserManagement() {
           email: newUser.email,
           full_name: newUser.full_name,
           role: newUser.role,
-          apartment_id: newUser.apartment_id || null,
         }]);
-        
+
       if (profileError) throw profileError;
-      
-      // Reset form and refresh
+
+      if (newUser.role === 'buyer' && newUser.apartmentIds.length > 0) {
+        const assignments = newUser.apartmentIds.map(aptId => ({
+          user_id: authData.user.id,
+          apartment_id: aptId,
+        }));
+
+        const { error: assignError } = await supabase
+          .from('user_apartments')
+          .insert(assignments);
+
+        if (assignError) throw assignError;
+      }
+
       setNewUser({
         email: '',
         password: '',
         full_name: '',
         role: 'buyer',
-        apartment_id: '',
+        apartmentIds: [],
       });
       setShowCreateForm(false);
       fetchData();
-      
-      alert('User created successfully! They will receive an email to confirm their account.');
+
+      alert('User created successfully!');
     } catch (error: any) {
       console.error('Error creating user:', error);
       alert(`Error: ${error.message}`);
     }
   };
 
-  const handleUpdateUser = async (userId: string) => {
+  const handleUpdateUserRole = async (userId: string) => {
     try {
       const { error } = await supabase
         .from('profiles')
         .update({
           role: editingData.role,
-          apartment_id: editingData.apartment_id,
         })
         .eq('id', userId);
-        
+
       if (error) throw error;
-      
+
       setEditingUserId(null);
       setEditingData({});
       fetchData();
@@ -133,21 +172,54 @@ export function UserManagement() {
     }
   };
 
+  const handleUpdateApartments = async (userId: string) => {
+    try {
+      await supabase
+        .from('user_apartments')
+        .delete()
+        .eq('user_id', userId);
+
+      if (editingData.apartmentIds && editingData.apartmentIds.length > 0) {
+        const assignments = editingData.apartmentIds.map(aptId => ({
+          user_id: userId,
+          apartment_id: aptId,
+        }));
+
+        const { error: assignError } = await supabase
+          .from('user_apartments')
+          .insert(assignments);
+
+        if (assignError) throw assignError;
+      }
+
+      setShowEditApartments(false);
+      setEditingUserId(null);
+      setEditingData({});
+      fetchData();
+    } catch (error: any) {
+      console.error('Error updating apartments:', error);
+      alert(`Error: ${error.message}`);
+    }
+  };
+
   const handleDeleteUser = async (userId: string) => {
     if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
       return;
     }
-    
+
     try {
-      // First delete from auth (you might need a Supabase Edge Function for this)
-      // For now, just delete the profile
+      await supabase
+        .from('user_apartments')
+        .delete()
+        .eq('user_id', userId);
+
       const { error } = await supabase
         .from('profiles')
         .delete()
         .eq('id', userId);
-        
+
       if (error) throw error;
-      
+
       fetchData();
       alert('User deleted successfully');
     } catch (error: any) {
@@ -156,9 +228,25 @@ export function UserManagement() {
     }
   };
 
-  const getBuildingName = (buildingId: string) => {
-    const building = buildings.find(b => b.id === buildingId);
-    return building?.name || 'Unknown';
+  const toggleApartmentSelection = (apartmentId: string, isNewUser: boolean = false) => {
+    if (isNewUser) {
+      setNewUser(prev => ({
+        ...prev,
+        apartmentIds: prev.apartmentIds.includes(apartmentId)
+          ? prev.apartmentIds.filter(id => id !== apartmentId)
+          : [...prev.apartmentIds, apartmentId]
+      }));
+    } else {
+      setEditingData(prev => {
+        const currentIds = prev.apartmentIds || [];
+        return {
+          ...prev,
+          apartmentIds: currentIds.includes(apartmentId)
+            ? currentIds.filter(id => id !== apartmentId)
+            : [...currentIds, apartmentId]
+        };
+      });
+    }
   };
 
   if (loading) {
@@ -175,14 +263,13 @@ export function UserManagement() {
         <h2 className="text-2xl font-bold text-gray-800">{t('admin.users')}</h2>
         <button
           onClick={() => setShowCreateForm(true)}
-          className="inline-flex items-center px-4 py-2.5 bg-[#8D784A] text-white font-medium rounded-lg hover:bg-[#005a7a] transition-colors"
+          className="inline-flex items-center px-4 py-2.5 bg-[#8D784A] text-white font-medium rounded-lg hover:bg-[#6b5d3a] transition-colors"
         >
           <UserPlus className="w-4 h-4 mr-2" />
           {t('admin.addUser')}
         </button>
       </div>
 
-      {/* Create User Form */}
       {showCreateForm && (
         <div className="mb-8 bg-gray-50 rounded-xl p-6 border border-gray-200">
           <div className="flex justify-between items-center mb-4">
@@ -194,11 +281,11 @@ export function UserManagement() {
               <X className="w-5 h-5" />
             </button>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                {t('admin.fullName')}
+                {t('admin.fullName')} *
               </label>
               <input
                 type="text"
@@ -208,10 +295,10 @@ export function UserManagement() {
                 placeholder="John Doe"
               />
             </div>
-            
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                {t('admin.email')}
+                {t('admin.email')} *
               </label>
               <input
                 type="email"
@@ -221,10 +308,10 @@ export function UserManagement() {
                 placeholder="user@example.com"
               />
             </div>
-            
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                {t('admin.password')}
+                {t('admin.password')} *
               </label>
               <input
                 type="password"
@@ -234,10 +321,10 @@ export function UserManagement() {
                 placeholder="Minimum 6 characters"
               />
             </div>
-            
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                {t('admin.role')}
+                {t('admin.role')} *
               </label>
               <select
                 value={newUser.role}
@@ -249,31 +336,37 @@ export function UserManagement() {
                 <option value="viewer">{t('admin.viewer')}</option>
               </select>
             </div>
-            
+
             {newUser.role === 'buyer' && (
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  {t('admin.assignApartments')}
+                <label className="block text-sm font-medium text-gray-700 mb-3">
+                  {t('admin.assignApartments')} (Select one or more)
                 </label>
-                <select
-                  value={newUser.apartment_id}
-                  onChange={(e) => setNewUser({ ...newUser, apartment_id: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
-                >
-                  <option value="">{t('admin.selectApartment')}</option>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-h-60 overflow-y-auto p-3 border border-gray-200 rounded-lg bg-white">
                   {apartments.map((apt) => {
                     const building = buildings.find(b => b.id === apt.building_id);
+                    const isSelected = newUser.apartmentIds.includes(apt.id);
                     return (
-                      <option key={apt.id} value={apt.id}>
-                        Building {building?.name || 'Unknown'}, Apartment {apt.apartment_number}
-                      </option>
+                      <button
+                        key={apt.id}
+                        type="button"
+                        onClick={() => toggleApartmentSelection(apt.id, true)}
+                        className={`p-3 rounded-lg border-2 transition-all text-left ${
+                          isSelected
+                            ? 'border-[#8D784A] bg-[#F5F1EA]'
+                            : 'border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        <div className="font-medium text-sm">{building?.name}</div>
+                        <div className="text-xs text-gray-600">Apt {apt.apartment_number}</div>
+                      </button>
                     );
                   })}
-                </select>
+                </div>
               </div>
             )}
           </div>
-          
+
           <div className="flex justify-end gap-4 mt-6">
             <button
               onClick={() => setShowCreateForm(false)}
@@ -283,7 +376,7 @@ export function UserManagement() {
             </button>
             <button
               onClick={handleCreateUser}
-              className="px-6 py-2.5 bg-[#8D784A] text-white font-medium rounded-lg hover:bg-[#005a7a]"
+              className="px-6 py-2.5 bg-[#8D784A] text-white font-medium rounded-lg hover:bg-[#6b5d3a]"
             >
               {t('admin.createUser')}
             </button>
@@ -291,7 +384,6 @@ export function UserManagement() {
         </div>
       )}
 
-      {/* Users Table */}
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
@@ -317,13 +409,13 @@ export function UserManagement() {
             {users.map((user) => (
               <tr key={user.id}>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="text-sm font-medium text-gray-900">{user.full_name}</div>
+                  <div className="text-sm font-medium text-gray-900">{user.full_name || 'N/A'}</div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="text-sm text-gray-900">{user.email}</div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  {editingUserId === user.id ? (
+                  {editingUserId === user.id && !showEditApartments ? (
                     <select
                       value={editingData.role || user.role}
                       onChange={(e) => setEditingData({ ...editingData, role: e.target.value })}
@@ -335,8 +427,8 @@ export function UserManagement() {
                     </select>
                   ) : (
                     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                      user.role === 'admin' 
-                        ? 'bg-purple-100 text-purple-800'
+                      user.role === 'admin'
+                        ? 'bg-red-100 text-red-800'
                         : user.role === 'viewer'
                         ? 'bg-blue-100 text-blue-800'
                         : 'bg-green-100 text-green-800'
@@ -346,29 +438,39 @@ export function UserManagement() {
                     </span>
                   )}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  {editingUserId === user.id ? (
-                    <select
-                      value={editingData.apartment_id !== undefined ? editingData.apartment_id : user.apartment_id || ''}
-                      onChange={(e) => setEditingData({ ...editingData, apartment_id: e.target.value || null })}
-                      className="text-sm border border-gray-300 rounded px-2 py-1"
-                    >
-                      <option value="">None</option>
-                      {apartments.map((apt) => {
-                        const building = buildings.find(b => b.id === apt.building_id);
-                        return (
-                          <option key={apt.id} value={apt.id}>
-                            Building {building?.name || 'Unknown'}, Apt {apt.apartment_number}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  ) : user.apartment ? (
-                    <div className="flex items-center gap-2">
-                      <Building className="w-4 h-4 text-gray-500" />
-                      <span className="text-sm text-gray-900">
-                        {user.apartment.building?.name || 'Unknown'}, Apt {user.apartment.apartment_number}
-                      </span>
+                <td className="px-6 py-4">
+                  {showEditApartments && editingUserId === user.id ? (
+                    <div className="max-w-md">
+                      <div className="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto p-2 border border-gray-200 rounded-lg bg-gray-50">
+                        {apartments.map((apt) => {
+                          const building = buildings.find(b => b.id === apt.building_id);
+                          const isSelected = (editingData.apartmentIds || []).includes(apt.id);
+                          return (
+                            <button
+                              key={apt.id}
+                              type="button"
+                              onClick={() => toggleApartmentSelection(apt.id, false)}
+                              className={`p-2 rounded border text-xs ${
+                                isSelected
+                                  ? 'border-[#8D784A] bg-[#F5F1EA]'
+                                  : 'border-gray-200 hover:border-gray-300'
+                              }`}
+                            >
+                              <div className="font-medium">{building?.name}</div>
+                              <div className="text-gray-600">#{apt.apartment_number}</div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : user.apartments.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {user.apartments.map((apt) => (
+                        <span key={apt.id} className="inline-flex items-center px-2 py-1 bg-gray-100 rounded text-xs">
+                          <Building className="w-3 h-3 mr-1 text-gray-500" />
+                          {apt.building.name}, #{apt.apartment_number}
+                        </span>
+                      ))}
                     </div>
                   ) : (
                     <span className="text-sm text-gray-500">Not assigned</span>
@@ -378,8 +480,15 @@ export function UserManagement() {
                   {editingUserId === user.id ? (
                     <div className="flex gap-2">
                       <button
-                        onClick={() => handleUpdateUser(user.id)}
+                        onClick={() => {
+                          if (showEditApartments) {
+                            handleUpdateApartments(user.id);
+                          } else {
+                            handleUpdateUserRole(user.id);
+                          }
+                        }}
                         className="text-green-600 hover:text-green-900"
+                        title="Save"
                       >
                         <Save className="w-4 h-4" />
                       </button>
@@ -387,8 +496,10 @@ export function UserManagement() {
                         onClick={() => {
                           setEditingUserId(null);
                           setEditingData({});
+                          setShowEditApartments(false);
                         }}
                         className="text-gray-600 hover:text-gray-900"
+                        title="Cancel"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -400,16 +511,31 @@ export function UserManagement() {
                           setEditingUserId(user.id);
                           setEditingData({
                             role: user.role,
-                            apartment_id: user.apartment_id,
                           });
+                          setShowEditApartments(false);
                         }}
                         className="text-blue-600 hover:text-blue-900"
+                        title="Edit Role"
                       >
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
+                        onClick={() => {
+                          setEditingUserId(user.id);
+                          setEditingData({
+                            apartmentIds: user.apartments.map(a => a.id),
+                          });
+                          setShowEditApartments(true);
+                        }}
+                        className="text-[#8D784A] hover:text-[#6b5d3a]"
+                        title="Manage Apartments"
+                      >
+                        <Home className="w-4 h-4" />
+                      </button>
+                      <button
                         onClick={() => handleDeleteUser(user.id)}
                         className="text-red-600 hover:text-red-900"
+                        title="Delete User"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

@@ -59,13 +59,15 @@ export function BuildingProgress({ buildingId }: BuildingProgressProps) {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <a
-        href="/"
+      <button
+        onClick={() => {
+          window.history.pushState({}, '', '/');
+        }}
         className="inline-flex items-center gap-2 text-[#8D784A] hover:text-[#8D784A] mb-8 transition-colors group"
       >
         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
         {t('building.backToDashboard')}
-      </a>
+      </button>
 
       <div className="mb-10">
         <h1 className="text-4xl font-bold text-[#8D784A] mb-3">{getBuildingName(building.name)}</h1>

@@ -129,9 +129,11 @@ export function BuyerDashboard({ apartmentId, onBack }: BuyerDashboardProps) {
       </div>
 
       <div className="grid lg:grid-cols-2 gap-8 mb-12">
-        <a
-          href={`/building/${apartment.building.id}`}
-          className="group relative bg-white rounded-2xl shadow-lg border border-[#CCBBA1] overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+        <button
+          onClick={() => {
+            window.history.pushState({}, '', `/building/${apartment.building.id}`);
+          }}
+          className="group relative bg-white rounded-2xl shadow-lg border border-[#CCBBA1] overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 text-left w-full"
         >
           <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-[#CCBBA1]/20 to-transparent rounded-bl-full"></div>
           <div className="p-8">
@@ -148,11 +150,13 @@ export function BuyerDashboard({ apartmentId, onBack }: BuyerDashboardProps) {
               <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
             </div>
           </div>
-        </a>
+        </button>
 
-        <a
-          href={`/apartment/${apartment.id}`}
-          className="group relative bg-gradient-to-br from-[#8D784A] to-[#6d5e3a] rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+        <button
+          onClick={() => {
+            window.history.pushState({}, '', `/apartment/${apartment.id}`);
+          }}
+          className="group relative bg-gradient-to-br from-[#8D784A] to-[#6d5e3a] rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 text-left w-full"
         >
           <div className="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-bl-full"></div>
           <div className="p-8 relative">
@@ -180,7 +184,7 @@ export function BuyerDashboard({ apartmentId, onBack }: BuyerDashboardProps) {
               <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
             </div>
           </div>
-        </a>
+        </button>
       </div>
 
       <div className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] p-8">

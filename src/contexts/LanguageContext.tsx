@@ -121,6 +121,19 @@ const translations = {
     'admin.userDeletedError': 'Failed to delete user',
     'admin.statusUpdateError': 'Failed to update apartment status',
 
+    // Validation
+    'validation.invalidEmail': 'Please enter a valid email address',
+    'validation.passwordMinLength': 'At least 8 characters',
+    'validation.passwordUppercase': 'At least one uppercase letter',
+    'validation.passwordLowercase': 'At least one lowercase letter',
+    'validation.passwordNumber': 'At least one number',
+    'validation.passwordSpecialChar': 'At least one special character (!@#$%^&*...)',
+    'validation.passwordRequirements': 'Password requirements:',
+    'validation.passwordStrengthWeak': 'Weak',
+    'validation.passwordStrengthMedium': 'Medium',
+    'validation.passwordStrengthStrong': 'Strong',
+    'validation.passwordStrength': 'Password strength:',
+
     // Viewer Dashboard
     'viewer.title': 'Viewer Dashboard',
     'viewer.subtitle': 'View all project data and progress',
@@ -270,6 +283,19 @@ const translations = {
     'admin.userDeletedSuccess': 'Benutzer erfolgreich gelöscht!',
     'admin.userDeletedError': 'Fehler beim Löschen des Benutzers',
     'admin.statusUpdateError': 'Fehler beim Aktualisieren des Wohnungsstatus',
+
+    // Validation
+    'validation.invalidEmail': 'Bitte geben Sie eine gültige E-Mail-Adresse ein',
+    'validation.passwordMinLength': 'Mindestens 8 Zeichen',
+    'validation.passwordUppercase': 'Mindestens ein Großbuchstabe',
+    'validation.passwordLowercase': 'Mindestens ein Kleinbuchstabe',
+    'validation.passwordNumber': 'Mindestens eine Zahl',
+    'validation.passwordSpecialChar': 'Mindestens ein Sonderzeichen (!@#$%^&*...)',
+    'validation.passwordRequirements': 'Passwort-Anforderungen:',
+    'validation.passwordStrengthWeak': 'Schwach',
+    'validation.passwordStrengthMedium': 'Mittel',
+    'validation.passwordStrengthStrong': 'Stark',
+    'validation.passwordStrength': 'Passwortstärke:',
 
     // Viewer Dashboard
     'viewer.title': 'Besucher Dashboard',

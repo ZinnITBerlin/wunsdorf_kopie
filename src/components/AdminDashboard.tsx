@@ -1,8 +1,9 @@
 import { useEffect, useState, FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Database } from '../lib/database.types';
-import { Building2, DoorOpen, Upload, Trash2, Users, Settings, Image as ImageIcon, UserPlus, X, Edit2 } from 'lucide-react';
+import { Building2, DoorOpen, Upload, Trash2, Users, Settings, Image as ImageIcon, UserPlus, X, Edit2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { validateEmail, validatePassword, getPasswordStrength } from '../lib/validation';
 
 type Building = Database['public']['Tables']['buildings']['Row'];
 type Apartment = Database['public']['Tables']['apartments']['Row'];
@@ -52,6 +53,11 @@ export function AdminDashboard() {
   const [editSelectedApartments, setEditSelectedApartments] = useState<string[]>([]);
   const [editSelectedBuilding, setEditSelectedBuilding] = useState<string>('');
   const [updatingUser, setUpdatingUser] = useState(false);
+
+  const [emailError, setEmailError] = useState('');
+  const [passwordErrors, setPasswordErrors] = useState<string[]>([]);
+  const [editEmailError, setEditEmailError] = useState('');
+  const [editPasswordErrors, setEditPasswordErrors] = useState<string[]>([]);
 
   useEffect(() => {
     fetchData();
@@ -194,6 +200,21 @@ export function AdminDashboard() {
 
   const handleCreateUser = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    setEmailError('');
+    setPasswordErrors([]);
+
+    if (!validateEmail(newUserEmail)) {
+      setEmailError(t('validation.invalidEmail'));
+      return;
+    }
+
+    const passwordValidation = validatePassword(newUserPassword);
+    if (!passwordValidation.isValid) {
+      setPasswordErrors(passwordValidation.errors);
+      return;
+    }
+
     setCreatingUser(true);
 
     try {
@@ -243,6 +264,8 @@ export function AdminDashboard() {
         setNewUserRole('buyer');
         setSelectedApartments([]);
         setSelectedBuildingForUser('');
+        setEmailError('');
+        setPasswordErrors([]);
         fetchData();
       }
     } catch (error: any) {
@@ -292,6 +315,22 @@ export function AdminDashboard() {
     e.preventDefault();
     if (!editingUser) return;
 
+    setEditEmailError('');
+    setEditPasswordErrors([]);
+
+    if (!validateEmail(editUserEmail)) {
+      setEditEmailError(t('validation.invalidEmail'));
+      return;
+    }
+
+    if (editUserPassword) {
+      const passwordValidation = validatePassword(editUserPassword);
+      if (!passwordValidation.isValid) {
+        setEditPasswordErrors(passwordValidation.errors);
+        return;
+      }
+    }
+
     setUpdatingUser(true);
 
     try {
@@ -337,6 +376,8 @@ export function AdminDashboard() {
       alert(t('admin.userUpdatedSuccess'));
       setShowEditUser(false);
       setEditingUser(null);
+      setEditEmailError('');
+      setEditPasswordErrors([]);
       fetchData();
     } catch (error: any) {
       console.error('Update user error:', error);
@@ -736,7 +777,11 @@ export function AdminDashboard() {
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-xl font-bold text-[#8D784A]">{t('admin.createNewUser')}</h3>
                 <button
-                  onClick={() => setShowAddUser(false)}
+                  onClick={() => {
+                    setShowAddUser(false);
+                    setEmailError('');
+                    setPasswordErrors([]);
+                  }}
                   className="p-1 hover:bg-[#CCBBA1]/20 rounded"
                 >
                   <X className="w-5 h-5 text-[#8D784A]" />
@@ -758,21 +803,77 @@ export function AdminDashboard() {
                   <input
                     type="email"
                     value={newUserEmail}
-                    onChange={(e) => setNewUserEmail(e.target.value)}
+                    onChange={(e) => {
+                      setNewUserEmail(e.target.value);
+                      setEmailError('');
+                    }}
                     required
-                    className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                    className={`w-full px-4 py-2 border ${emailError ? 'border-red-500' : 'border-[#CCBBA1]'} rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent`}
                   />
+                  {emailError && (
+                    <div className="flex items-center gap-1 mt-1 text-red-600 text-sm">
+                      <AlertCircle className="w-4 h-4" />
+                      <span>{emailError}</span>
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[#8D784A] mb-1">{t('admin.password')}</label>
                   <input
                     type="password"
                     value={newUserPassword}
-                    onChange={(e) => setNewUserPassword(e.target.value)}
+                    onChange={(e) => {
+                      setNewUserPassword(e.target.value);
+                      setPasswordErrors([]);
+                    }}
                     required
-                    minLength={6}
-                    className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                    className={`w-full px-4 py-2 border ${passwordErrors.length > 0 ? 'border-red-500' : 'border-[#CCBBA1]'} rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent`}
                   />
+                  {newUserPassword && (
+                    <div className="mt-2">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-sm font-medium text-[#8D784A]">{t('validation.passwordStrength')}</span>
+                        <span className={`text-sm font-semibold ${
+                          getPasswordStrength(newUserPassword) === 'weak' ? 'text-red-600' :
+                          getPasswordStrength(newUserPassword) === 'medium' ? 'text-yellow-600' :
+                          'text-green-600'
+                        }`}>
+                          {t(`validation.passwordStrength${getPasswordStrength(newUserPassword).charAt(0).toUpperCase() + getPasswordStrength(newUserPassword).slice(1)}`)}
+                        </span>
+                      </div>
+                      <div className="text-xs text-[#8D784A] mb-1">{t('validation.passwordRequirements')}</div>
+                      <div className="space-y-1">
+                        {[
+                          { key: 'validation.passwordMinLength', valid: newUserPassword.length >= 8 },
+                          { key: 'validation.passwordUppercase', valid: /[A-Z]/.test(newUserPassword) },
+                          { key: 'validation.passwordLowercase', valid: /[a-z]/.test(newUserPassword) },
+                          { key: 'validation.passwordNumber', valid: /[0-9]/.test(newUserPassword) },
+                          { key: 'validation.passwordSpecialChar', valid: /[!@#$%^&*(),.?":{}|<>]/.test(newUserPassword) },
+                        ].map((requirement) => (
+                          <div key={requirement.key} className="flex items-center gap-1 text-xs">
+                            {requirement.valid ? (
+                              <CheckCircle className="w-3 h-3 text-green-600" />
+                            ) : (
+                              <AlertCircle className="w-3 h-3 text-gray-400" />
+                            )}
+                            <span className={requirement.valid ? 'text-green-700' : 'text-gray-600'}>
+                              {t(requirement.key)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {passwordErrors.length > 0 && (
+                    <div className="mt-2 space-y-1">
+                      {passwordErrors.map((error, index) => (
+                        <div key={index} className="flex items-center gap-1 text-red-600 text-sm">
+                          <AlertCircle className="w-4 h-4" />
+                          <span>{t(error)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[#8D784A] mb-1">{t('admin.role')}</label>
@@ -849,6 +950,8 @@ export function AdminDashboard() {
                   onClick={() => {
                     setShowEditUser(false);
                     setEditingUser(null);
+                    setEditEmailError('');
+                    setEditPasswordErrors([]);
                   }}
                   className="p-1 hover:bg-[#CCBBA1]/20 rounded"
                 >
@@ -871,20 +974,76 @@ export function AdminDashboard() {
                   <input
                     type="email"
                     value={editUserEmail}
-                    onChange={(e) => setEditUserEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEditUserEmail(e.target.value);
+                      setEditEmailError('');
+                    }}
                     required
-                    className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                    className={`w-full px-4 py-2 border ${editEmailError ? 'border-red-500' : 'border-[#CCBBA1]'} rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent`}
                   />
+                  {editEmailError && (
+                    <div className="flex items-center gap-1 mt-1 text-red-600 text-sm">
+                      <AlertCircle className="w-4 h-4" />
+                      <span>{editEmailError}</span>
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[#8D784A] mb-1">{t('admin.password')} (leave blank to keep current)</label>
                   <input
                     type="password"
                     value={editUserPassword}
-                    onChange={(e) => setEditUserPassword(e.target.value)}
-                    minLength={6}
-                    className="w-full px-4 py-2 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent"
+                    onChange={(e) => {
+                      setEditUserPassword(e.target.value);
+                      setEditPasswordErrors([]);
+                    }}
+                    className={`w-full px-4 py-2 border ${editPasswordErrors.length > 0 ? 'border-red-500' : 'border-[#CCBBA1]'} rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent`}
                   />
+                  {editUserPassword && (
+                    <div className="mt-2">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-sm font-medium text-[#8D784A]">{t('validation.passwordStrength')}</span>
+                        <span className={`text-sm font-semibold ${
+                          getPasswordStrength(editUserPassword) === 'weak' ? 'text-red-600' :
+                          getPasswordStrength(editUserPassword) === 'medium' ? 'text-yellow-600' :
+                          'text-green-600'
+                        }`}>
+                          {t(`validation.passwordStrength${getPasswordStrength(editUserPassword).charAt(0).toUpperCase() + getPasswordStrength(editUserPassword).slice(1)}`)}
+                        </span>
+                      </div>
+                      <div className="text-xs text-[#8D784A] mb-1">{t('validation.passwordRequirements')}</div>
+                      <div className="space-y-1">
+                        {[
+                          { key: 'validation.passwordMinLength', valid: editUserPassword.length >= 8 },
+                          { key: 'validation.passwordUppercase', valid: /[A-Z]/.test(editUserPassword) },
+                          { key: 'validation.passwordLowercase', valid: /[a-z]/.test(editUserPassword) },
+                          { key: 'validation.passwordNumber', valid: /[0-9]/.test(editUserPassword) },
+                          { key: 'validation.passwordSpecialChar', valid: /[!@#$%^&*(),.?":{}|<>]/.test(editUserPassword) },
+                        ].map((requirement) => (
+                          <div key={requirement.key} className="flex items-center gap-1 text-xs">
+                            {requirement.valid ? (
+                              <CheckCircle className="w-3 h-3 text-green-600" />
+                            ) : (
+                              <AlertCircle className="w-3 h-3 text-gray-400" />
+                            )}
+                            <span className={requirement.valid ? 'text-green-700' : 'text-gray-600'}>
+                              {t(requirement.key)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {editPasswordErrors.length > 0 && (
+                    <div className="mt-2 space-y-1">
+                      {editPasswordErrors.map((error, index) => (
+                        <div key={index} className="flex items-center gap-1 text-red-600 text-sm">
+                          <AlertCircle className="w-4 h-4" />
+                          <span>{t(error)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[#8D784A] mb-1">{t('admin.role')}</label>

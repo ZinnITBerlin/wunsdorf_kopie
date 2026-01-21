@@ -1,8 +1,10 @@
 import { useState, FormEvent } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { Building2 } from 'lucide-react';
 
 export function LoginPage() {
+  const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -17,7 +19,7 @@ export function LoginPage() {
     const { error } = await signIn(email, password);
 
     if (error) {
-      setError('Invalid email or password');
+      setError(t('login.invalidCredentials'));
       setLoading(false);
     }
   };
@@ -30,8 +32,8 @@ export function LoginPage() {
             <div className="w-16 h-16 bg-gradient-to-br from-[#8D784A] to-[#005a7a] rounded-xl flex items-center justify-center mb-4">
               <Building2 className="w-8 h-8 text-[#FEFEFE]" />
             </div>
-            <h1 className="text-2xl font-bold text-[#8D784A]">Construction Portal</h1>
-            <p className="text-[#8D784A] mt-1">Track your apartment progress</p>
+            <h1 className="text-2xl font-bold text-[#8D784A]">{t('login.title')}</h1>
+            <p className="text-[#8D784A] mt-1">{t('login.subtitle')}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -43,7 +45,7 @@ export function LoginPage() {
 
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-[#8D784A] mb-2">
-                Email Address
+                {t('login.emailLabel')}
               </label>
               <input
                 id="email"
@@ -52,13 +54,13 @@ export function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 className="w-full px-4 py-3 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent transition-all"
-                placeholder="your.email@example.com"
+                placeholder={t('login.emailPlaceholder')}
               />
             </div>
 
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-[#8D784A] mb-2">
-                Password
+                {t('login.passwordLabel')}
               </label>
               <input
                 id="password"
@@ -67,7 +69,7 @@ export function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 className="w-full px-4 py-3 border border-[#CCBBA1] rounded-lg focus:ring-2 focus:ring-[#8D784A] focus:border-transparent transition-all"
-                placeholder="Enter your password"
+                placeholder={t('login.passwordPlaceholder')}
               />
             </div>
 
@@ -76,13 +78,13 @@ export function LoginPage() {
               disabled={loading}
               className="w-full bg-[#8D784A] text-[#FEFEFE] py-3 rounded-lg font-medium hover:bg-[#005a7a] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? 'Signing in...' : 'Sign In'}
+              {loading ? t('login.signingIn') : t('login.signIn')}
             </button>
           </form>
 
           <div className="mt-8 pt-6 border-t border-[#CCBBA1]">
             <p className="text-center text-sm text-[#8D784A]">
-              Powered by <span className="font-semibold">GG Projekte</span>
+              {t('login.poweredBy')} <span className="font-semibold">GG Projekte</span>
             </p>
           </div>
         </div>

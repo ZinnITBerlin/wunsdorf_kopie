@@ -23,6 +23,18 @@ const translations = {
     // Footer
     'footer.contact': 'CONTACT US',
 
+    // Login Page
+    'login.title': 'Construction Portal',
+    'login.subtitle': 'Track your apartment progress',
+    'login.emailLabel': 'Email Address',
+    'login.emailPlaceholder': 'your.email@example.com',
+    'login.passwordLabel': 'Password',
+    'login.passwordPlaceholder': 'Enter your password',
+    'login.signIn': 'Sign In',
+    'login.signingIn': 'Signing in...',
+    'login.invalidCredentials': 'Invalid email or password',
+    'login.poweredBy': 'Powered by',
+
     // Buyer Dashboard
     'buyer.welcome': 'Welcome to Your Portal',
     'buyer.subtitle': 'Track the construction progress of your new home in real-time',
@@ -81,6 +93,33 @@ const translations = {
     'admin.email': 'Email',
     'admin.role': 'Role',
     'admin.created': 'Created',
+    'admin.addUser': 'Add User',
+    'admin.createNewUser': 'Create New User',
+    'admin.fullName': 'Full Name',
+    'admin.password': 'Password',
+    'admin.selectBuildingFirst': 'Select a building first...',
+    'admin.assignApartments': 'Assign Apartments',
+    'admin.creating': 'Creating...',
+    'admin.createUser': 'Create User',
+    'admin.buyer': 'Buyer',
+    'admin.viewer': 'Viewer',
+    'admin.adminRole': 'Admin',
+    'admin.apartmentsColumn': 'Apartments',
+    'admin.editUser': 'Edit User',
+    'admin.updating': 'Updating...',
+    'admin.updateUser': 'Update User',
+    'admin.actions': 'Actions',
+    'admin.editUserTitle': 'Edit user',
+    'admin.deleteUserTitle': 'Delete user',
+    'admin.userCreatedSuccess': 'User created successfully!',
+    'admin.userCreatedError': 'Failed to create user',
+    'admin.userUpdatedSuccess': 'User updated successfully!',
+    'admin.userUpdatedError': 'Failed to update user',
+    'admin.deleteUserConfirm': 'Are you sure you want to delete user',
+    'admin.deleteUserConfirmSuffix': 'This action cannot be undone.',
+    'admin.userDeletedSuccess': 'User deleted successfully!',
+    'admin.userDeletedError': 'Failed to delete user',
+    'admin.statusUpdateError': 'Failed to update apartment status',
 
     // Viewer Dashboard
     'viewer.title': 'Viewer Dashboard',
@@ -133,6 +172,18 @@ const translations = {
 
     // Footer
     'footer.contact': 'KONTAKTIEREN SIE UNS',
+
+    // Login Page
+    'login.title': 'Bauportal',
+    'login.subtitle': 'Verfolgen Sie den Fortschritt Ihrer Wohnung',
+    'login.emailLabel': 'E-Mail-Adresse',
+    'login.emailPlaceholder': 'ihre.email@beispiel.de',
+    'login.passwordLabel': 'Passwort',
+    'login.passwordPlaceholder': 'Geben Sie Ihr Passwort ein',
+    'login.signIn': 'Anmelden',
+    'login.signingIn': 'Anmelden...',
+    'login.invalidCredentials': 'Ungültige E-Mail oder Passwort',
+    'login.poweredBy': 'Bereitgestellt von',
 
     // Buyer Dashboard
     'buyer.welcome': 'Willkommen in Ihrem Portal',
@@ -204,6 +255,21 @@ const translations = {
     'admin.buyer': 'Käufer',
     'admin.viewer': 'Besucher',
     'admin.adminRole': 'Admin',
+    'admin.editUser': 'Benutzer bearbeiten',
+    'admin.updating': 'Aktualisieren...',
+    'admin.updateUser': 'Benutzer aktualisieren',
+    'admin.actions': 'Aktionen',
+    'admin.editUserTitle': 'Benutzer bearbeiten',
+    'admin.deleteUserTitle': 'Benutzer löschen',
+    'admin.userCreatedSuccess': 'Benutzer erfolgreich erstellt!',
+    'admin.userCreatedError': 'Fehler beim Erstellen des Benutzers',
+    'admin.userUpdatedSuccess': 'Benutzer erfolgreich aktualisiert!',
+    'admin.userUpdatedError': 'Fehler beim Aktualisieren des Benutzers',
+    'admin.deleteUserConfirm': 'Möchten Sie den Benutzer wirklich löschen',
+    'admin.deleteUserConfirmSuffix': 'Diese Aktion kann nicht rückgängig gemacht werden.',
+    'admin.userDeletedSuccess': 'Benutzer erfolgreich gelöscht!',
+    'admin.userDeletedError': 'Fehler beim Löschen des Benutzers',
+    'admin.statusUpdateError': 'Fehler beim Aktualisieren des Wohnungsstatus',
 
     // Viewer Dashboard
     'viewer.title': 'Besucher Dashboard',

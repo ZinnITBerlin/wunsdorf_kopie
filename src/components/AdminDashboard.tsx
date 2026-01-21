@@ -235,7 +235,7 @@ export function AdminDashboard() {
           if (assignError) throw assignError;
         }
 
-        alert('User created successfully!');
+        alert(t('admin.userCreatedSuccess'));
         setShowAddUser(false);
         setNewUserEmail('');
         setNewUserName('');
@@ -247,7 +247,7 @@ export function AdminDashboard() {
       }
     } catch (error: any) {
       console.error('Create user error:', error);
-      alert(`Failed to create user: ${error.message || 'Unknown error'}`);
+      alert(`${t('admin.userCreatedError')}: ${error.message || 'Unknown error'}`);
     } finally {
       setCreatingUser(false);
     }
@@ -334,20 +334,20 @@ export function AdminDashboard() {
         if (assignError) throw assignError;
       }
 
-      alert('User updated successfully!');
+      alert(t('admin.userUpdatedSuccess'));
       setShowEditUser(false);
       setEditingUser(null);
       fetchData();
     } catch (error: any) {
       console.error('Update user error:', error);
-      alert(`Failed to update user: ${error.message || 'Unknown error'}`);
+      alert(`${t('admin.userUpdatedError')}: ${error.message || 'Unknown error'}`);
     } finally {
       setUpdatingUser(false);
     }
   };
 
   const handleDeleteUser = async (profile: UserWithApartments) => {
-    if (!confirm(`Are you sure you want to delete user "${profile.full_name}"? This action cannot be undone.`)) {
+    if (!confirm(`${t('admin.deleteUserConfirm')} "${profile.full_name}"? ${t('admin.deleteUserConfirmSuffix')}`)) {
       return;
     }
 
@@ -372,11 +372,11 @@ export function AdminDashboard() {
         console.error('Auth user delete error:', deleteAuthError);
       }
 
-      alert('User deleted successfully!');
+      alert(t('admin.userDeletedSuccess'));
       fetchData();
     } catch (error: any) {
       console.error('Delete user error:', error);
-      alert(`Failed to delete user: ${error.message || 'Unknown error'}`);
+      alert(`${t('admin.userDeletedError')}: ${error.message || 'Unknown error'}`);
     }
   };
 
@@ -689,7 +689,7 @@ export function AdminDashboard() {
 
                             if (error) {
                               console.error('Error updating apartment status:', error);
-                              alert('Failed to update apartment status');
+                              alert(t('admin.statusUpdateError'));
                               return;
                             }
 
@@ -844,7 +844,7 @@ export function AdminDashboard() {
           {showEditUser && editingUser && (
             <div className="mb-8 p-6 bg-[#CCBBA1]/10 border border-[#CCBBA1] rounded-xl">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-bold text-[#8D784A]">Edit User</h3>
+                <h3 className="text-xl font-bold text-[#8D784A]">{t('admin.editUser')}</h3>
                 <button
                   onClick={() => {
                     setShowEditUser(false);
@@ -947,7 +947,7 @@ export function AdminDashboard() {
                   disabled={updatingUser}
                   className="w-full bg-[#8D784A] text-[#FEFEFE] py-3 rounded-lg font-semibold hover:bg-[#6d5e3a] transition-colors disabled:opacity-50"
                 >
-                  {updatingUser ? 'Updating...' : 'Update User'}
+                  {updatingUser ? t('admin.updating') : t('admin.updateUser')}
                 </button>
               </form>
             </div>
@@ -962,7 +962,7 @@ export function AdminDashboard() {
                   <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.role')}</th>
                   <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.apartmentsColumn')}</th>
                   <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.created')}</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">Actions</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('admin.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#CCBBA1]">
@@ -1002,14 +1002,14 @@ export function AdminDashboard() {
                         <button
                           onClick={() => handleEditUser(profile)}
                           className="p-2 text-[#8D784A] hover:bg-[#CCBBA1]/20 rounded-lg transition-colors"
-                          title="Edit user"
+                          title={t('admin.editUserTitle')}
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleDeleteUser(profile)}
                           className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                          title="Delete user"
+                          title={t('admin.deleteUserTitle')}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

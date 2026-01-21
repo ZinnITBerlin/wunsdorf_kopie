@@ -46,21 +46,6 @@ export function MasterViewerDashboard() {
     setLoading(false);
   };
 
-  const handleStatusChange = async (apartmentId: string, newStatus: 'available' | 'reserved' | 'sold') => {
-    const { error } = await supabase
-      .from('apartments')
-      .update({ status: newStatus })
-      .eq('id', apartmentId);
-
-    if (error) {
-      console.error('Error updating apartment status:', error);
-      return;
-    }
-
-    setApartments(apartments.map(apt =>
-      apt.id === apartmentId ? { ...apt, status: newStatus } : apt
-    ));
-  };
 
   if (loading) {
     return (
@@ -189,15 +174,21 @@ export function MasterViewerDashboard() {
                       <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.anzahl_zimmer}</td>
                       <td className="px-4 py-3 text-sm text-[#8D784A]">{formatNumber(apt.wohnflache)} m²</td>
                       <td className="px-4 py-3 text-sm">
-                        <select
-                          value={currentStatus}
-                          onChange={(e) => handleStatusChange(apt.id, e.target.value as 'available' | 'reserved' | 'sold')}
-                          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#CCBBA1]/20 text-[#8D784A] border border-[#CCBBA1] hover:bg-[#CCBBA1]/30 focus:outline-none focus:ring-2 focus:ring-[#8D784A] cursor-pointer"
+                        <span
+                          className={`inline-block px-3 py-1.5 rounded-lg text-xs font-medium ${
+                            currentStatus === 'sold'
+                              ? 'bg-red-100 text-red-700'
+                              : currentStatus === 'reserved'
+                              ? 'bg-yellow-100 text-yellow-700'
+                              : 'bg-green-100 text-green-700'
+                          }`}
                         >
-                          <option value="available">{t('viewer.available')}</option>
-                          <option value="reserved">{t('viewer.reserved')}</option>
-                          <option value="sold">{t('viewer.sold')}</option>
-                        </select>
+                          {currentStatus === 'available'
+                            ? t('viewer.available')
+                            : currentStatus === 'reserved'
+                            ? t('viewer.reserved')
+                            : t('viewer.sold')}
+                        </span>
                       </td>
                     </tr>
                   );

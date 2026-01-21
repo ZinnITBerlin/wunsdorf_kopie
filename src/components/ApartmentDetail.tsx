@@ -125,15 +125,15 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
               <>
                 <div className="flex justify-center">
                   <img
-                    src="/screenshot_2025-11-15_at_20.50.34.png"
-                    alt="WE 2 Apartment Details"
+                    src="/screenshot_2025-11-15_at_20.50.41.png"
+                    alt="WE 2 Floor Plan"
                     className="w-full h-auto rounded-lg"
                   />
                 </div>
                 <div className="flex justify-center">
                   <img
-                    src="/screenshot_2025-11-15_at_20.50.41.png"
-                    alt="WE 2 Floor Plan"
+                    src="/screenshot_2025-11-15_at_20.50.34.png"
+                    alt="WE 2 Apartment Details"
                     className="w-full h-auto rounded-lg"
                   />
                 </div>

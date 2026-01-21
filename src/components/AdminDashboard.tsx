@@ -60,14 +60,19 @@ export function AdminDashboard() {
   const fetchData = async () => {
     const [buildingsRes, apartmentsRes, roomsRes, photosRes, profilesRes] = await Promise.all([
       supabase.from('buildings').select('*').order('display_order'),
-      supabase.from('apartments').select('*, building:buildings(*)').order('apartment_number'),
+      supabase.from('apartments').select('*, building:buildings(*)'),
       supabase.from('room_categories').select('*').order('display_order'),
       supabase.from('photos').select('*').order('upload_date', { ascending: false }),
       supabase.from('profiles').select('*').order('created_at', { ascending: false }),
     ]);
 
     if (buildingsRes.data) setBuildings(buildingsRes.data);
-    if (apartmentsRes.data) setApartments(apartmentsRes.data as ApartmentWithBuilding[]);
+    if (apartmentsRes.data) {
+      const sortedApartments = (apartmentsRes.data as ApartmentWithBuilding[]).sort((a, b) => {
+        return parseInt(a.apartment_number) - parseInt(b.apartment_number);
+      });
+      setApartments(sortedApartments);
+    }
     if (roomsRes.data) setRoomCategories(roomsRes.data);
     if (photosRes.data) setPhotos(photosRes.data);
 

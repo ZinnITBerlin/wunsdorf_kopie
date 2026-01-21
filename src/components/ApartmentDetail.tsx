@@ -121,32 +121,20 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
       <div className="mb-10 space-y-6">
         <div className="bg-white rounded-2xl shadow-lg p-8 border border-[#CCBBA1]">
           <div className="max-w-2xl mx-auto space-y-6">
-            {apartment.wohnflache === 60.23 ? (
-              <>
-                <div className="flex justify-center">
-                  <img
-                    src="/screenshot_2025-11-15_at_20.50.41.png"
-                    alt="Floor Plan"
-                    className="w-full h-auto rounded-lg"
-                  />
-                </div>
-                <div className="flex justify-center">
-                  <img
-                    src="/screenshot_2025-11-15_at_20.50.34.png"
-                    alt="Immobiliendetails"
-                    className="w-full h-auto rounded-lg"
-                  />
-                </div>
-              </>
-            ) : (
-              <div className="flex justify-center">
-                <img
-                  src="/ZOS_251106_Visu_1.jpg"
-                  alt="Immobiliendetails"
-                  className="w-full h-auto rounded-lg"
-                />
-              </div>
-            )}
+            <div className="flex justify-center">
+              <img
+                src="/Screenshot%202025-11-29%20at%2015.54.38.png"
+                alt="Grundriss"
+                className="w-full max-w-md h-auto rounded-lg"
+              />
+            </div>
+            <div className="flex justify-center">
+              <img
+                src="/Screenshot%202025-11-29%20at%2015.54.48.png"
+                alt="Flächenübersicht"
+                className="w-full max-w-2xl h-auto rounded-lg"
+              />
+            </div>
           </div>
         </div>
         <div className="bg-[#CCBBA1]/10 border border-[#CCBBA1] rounded-xl p-6">

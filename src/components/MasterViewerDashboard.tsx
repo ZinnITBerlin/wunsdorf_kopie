@@ -21,27 +21,12 @@ export function MasterViewerDashboard() {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currentUserRole, setCurrentUserRole] = useState<string | null>(null);
 
   useEffect(() => {
     fetchData();
   }, []);
 
   const fetchData = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-
-    if (user) {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .single();
-
-      if (profile) {
-        setCurrentUserRole(profile.role);
-      }
-    }
-
     const [buildingsRes, apartmentsRes, photosRes, profilesRes] = await Promise.all([
       supabase.from('buildings').select('*').order('display_order'),
       supabase.from('apartments').select('*, building:buildings(*)'),
@@ -204,23 +189,15 @@ export function MasterViewerDashboard() {
                       <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.anzahl_zimmer}</td>
                       <td className="px-4 py-3 text-sm text-[#8D784A]">{formatNumber(apt.wohnflache)} m²</td>
                       <td className="px-4 py-3 text-sm">
-                        {currentUserRole === 'admin' || currentUserRole === 'super_admin' ? (
-                          <select
-                            value={currentStatus}
-                            onChange={(e) => handleStatusChange(apt.id, e.target.value as 'available' | 'reserved' | 'sold')}
-                            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#CCBBA1]/20 text-[#8D784A] border border-[#CCBBA1] hover:bg-[#CCBBA1]/30 focus:outline-none focus:ring-2 focus:ring-[#8D784A] cursor-pointer"
-                          >
-                            <option value="available">{t('viewer.available')}</option>
-                            <option value="reserved">{t('viewer.reserved')}</option>
-                            <option value="sold">{t('viewer.sold')}</option>
-                          </select>
-                        ) : (
-                          <span className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#CCBBA1]/20 text-[#8D784A]">
-                            {currentStatus === 'available' ? t('viewer.available') :
-                             currentStatus === 'reserved' ? t('viewer.reserved') :
-                             t('viewer.sold')}
-                          </span>
-                        )}
+                        <select
+                          value={currentStatus}
+                          onChange={(e) => handleStatusChange(apt.id, e.target.value as 'available' | 'reserved' | 'sold')}
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#CCBBA1]/20 text-[#8D784A] border border-[#CCBBA1] hover:bg-[#CCBBA1]/30 focus:outline-none focus:ring-2 focus:ring-[#8D784A] cursor-pointer"
+                        >
+                          <option value="available">{t('viewer.available')}</option>
+                          <option value="reserved">{t('viewer.reserved')}</option>
+                          <option value="sold">{t('viewer.sold')}</option>
+                        </select>
                       </td>
                     </tr>
                   );

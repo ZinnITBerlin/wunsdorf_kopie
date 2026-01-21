@@ -230,14 +230,12 @@ export function BuyerDashboard({ apartmentId, onBack }: BuyerDashboardProps) {
           </div>
         </div>
 
-        <div className="mt-8 space-y-4">
-          <div className="overflow-hidden rounded-lg">
-            <img
-              src="/ZOS_251106_Visu_1.jpg"
-              alt={t('buyer.projectViewAlt')}
-              className="w-full h-auto"
-            />
-          </div>
+        <div className="mt-8 overflow-hidden rounded-lg">
+          <img
+            src={apartment.apartment_number === '1' ? "/ZOS_251106_Visu_1.jpg" : "/ZOS_251106_Visu_1.jpg"}
+            alt={t('buyer.projectViewAlt')}
+            className="w-full h-auto"
+          />
         </div>
       </div>
 

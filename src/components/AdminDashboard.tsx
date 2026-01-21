@@ -300,23 +300,20 @@ export function AdminDashboard() {
     setUpdatingUser(true);
 
     try {
+      const updates: any = {
+        full_name: editUserName,
+        email: editUserEmail,
+        role: editUserRole,
+      };
+
       const { error: profileError } = await supabase
         .from('profiles')
-        .update({
-          full_name: editUserName,
-          email: editUserEmail,
-          role: editUserRole,
-        })
+        .update(updates)
         .eq('id', editingUser.id);
 
-      if (profileError) throw profileError;
-
-      if (editUserPassword) {
-        const { error: authError } = await supabase.auth.admin.updateUserById(
-          editingUser.id,
-          { password: editUserPassword }
-        );
-        if (authError) console.error('Password update error:', authError);
+      if (profileError) {
+        console.error('Profile update error:', profileError);
+        throw new Error(`Failed to update profile: ${profileError.message}`);
       }
 
       const { error: deleteError } = await supabase
@@ -324,7 +321,10 @@ export function AdminDashboard() {
         .delete()
         .eq('user_id', editingUser.id);
 
-      if (deleteError) throw deleteError;
+      if (deleteError) {
+        console.error('Delete apartments error:', deleteError);
+        throw new Error(`Failed to update apartment assignments: ${deleteError.message}`);
+      }
 
       if (editSelectedApartments.length > 0) {
         const assignments = editSelectedApartments.map(aptId => ({
@@ -336,13 +336,26 @@ export function AdminDashboard() {
           .from('user_apartments')
           .insert(assignments);
 
-        if (assignError) throw assignError;
+        if (assignError) {
+          console.error('Assign apartments error:', assignError);
+          throw new Error(`Failed to assign apartments: ${assignError.message}`);
+        }
       }
 
-      alert('User updated successfully!');
+      let successMessage = 'User updated successfully!';
+
+      if (editUserPassword && editUserPassword.length >= 6) {
+        successMessage += ' Note: Password changes are not available in this version.';
+      }
+
+      if (editUserEmail !== editingUser.email) {
+        successMessage += ' Note: Email is updated in the profile but auth email remains unchanged.';
+      }
+
+      alert(successMessage);
       setShowEditUser(false);
       setEditingUser(null);
-      fetchData();
+      await fetchData();
     } catch (error: any) {
       console.error('Update user error:', error);
       alert(`Failed to update user: ${error.message || 'Unknown error'}`);
@@ -362,23 +375,23 @@ export function AdminDashboard() {
         .delete()
         .eq('user_id', profile.id);
 
-      if (deleteAssignmentsError) throw deleteAssignmentsError;
+      if (deleteAssignmentsError) {
+        console.error('Delete assignments error:', deleteAssignmentsError);
+        throw new Error(`Failed to delete user apartment assignments: ${deleteAssignmentsError.message}`);
+      }
 
       const { error: deleteProfileError } = await supabase
         .from('profiles')
         .delete()
         .eq('id', profile.id);
 
-      if (deleteProfileError) throw deleteProfileError;
-
-      const { error: deleteAuthError } = await supabase.auth.admin.deleteUser(profile.id);
-
-      if (deleteAuthError) {
-        console.error('Auth user delete error:', deleteAuthError);
+      if (deleteProfileError) {
+        console.error('Delete profile error:', deleteProfileError);
+        throw new Error(`Failed to delete user profile: ${deleteProfileError.message}`);
       }
 
-      alert('User deleted successfully!');
-      fetchData();
+      alert('User profile deleted successfully! Note: The authentication account still exists but cannot login without a profile.');
+      await fetchData();
     } catch (error: any) {
       console.error('Delete user error:', error);
       alert(`Failed to delete user: ${error.message || 'Unknown error'}`);
@@ -390,21 +403,25 @@ export function AdminDashboard() {
     : apartments;
 
   const handleStatusChange = async (apartmentId: string, newStatus: 'available' | 'reserved' | 'sold') => {
-    const { error } = await supabase
-      .from('apartments')
-      .update({ status: newStatus })
-      .eq('id', apartmentId);
+    try {
+      const { data, error } = await supabase
+        .from('apartments')
+        .update({ status: newStatus })
+        .eq('id', apartmentId)
+        .select('*, building:buildings(*)');
 
-    if (error) {
-      console.error('Error updating apartment status:', error);
-      alert('Failed to update apartment status');
-      return;
+      if (error) {
+        console.error('Error updating apartment status:', error);
+        alert(`Failed to update apartment status: ${error.message}`);
+        return;
+      }
+
+      await fetchData();
+      alert('Apartment status updated successfully!');
+    } catch (error: any) {
+      console.error('Unexpected error:', error);
+      alert(`Failed to update apartment status: ${error.message || 'Unknown error'}`);
     }
-
-    setApartments(apartments.map(apt =>
-      apt.id === apartmentId ? { ...apt, status: newStatus } : apt
-    ));
-    alert('Apartment status updated successfully!');
   };
 
   return (

@@ -19,8 +19,8 @@ interface UserWithApartments extends Profile {
 }
 
 export function AdminDashboard() {
-  const { t, language, formatNumber, formatFloor } = useLanguage();
-  const [activeTab, setActiveTab] = useState<'upload' | 'manage' | 'users'>('upload');
+  const { t, language, formatNumber, formatFloor, getBuildingName } = useLanguage();
+  const [activeTab, setActiveTab] = useState<'upload' | 'manage' | 'users' | 'apartments'>('upload');
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [apartments, setApartments] = useState<ApartmentWithBuilding[]>([]);
   const [roomCategories, setRoomCategories] = useState<RoomCategory[]>([]);
@@ -384,6 +384,24 @@ export function AdminDashboard() {
     ? apartments.filter((apt) => apt.building_id === selectedBuilding)
     : apartments;
 
+  const handleStatusChange = async (apartmentId: string, newStatus: 'available' | 'reserved' | 'sold') => {
+    const { error } = await supabase
+      .from('apartments')
+      .update({ status: newStatus })
+      .eq('id', apartmentId);
+
+    if (error) {
+      console.error('Error updating apartment status:', error);
+      alert('Failed to update apartment status');
+      return;
+    }
+
+    setApartments(apartments.map(apt =>
+      apt.id === apartmentId ? { ...apt, status: newStatus } : apt
+    ));
+    alert('Apartment status updated successfully!');
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="mb-10">
@@ -424,6 +442,17 @@ export function AdminDashboard() {
         >
           <Users className="w-5 h-5" />
           <span className="hidden sm:inline">{t('admin.users')}</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('apartments')}
+          className={`flex items-center gap-2 px-6 py-3 font-medium transition-all duration-200 rounded-lg ${
+            activeTab === 'apartments'
+              ? 'bg-[#8D784A] text-[#FEFEFE] shadow-md'
+              : 'text-[#8D784A] hover:bg-[#CCBBA1]/10'
+          }`}
+        >
+          <DoorOpen className="w-5 h-5" />
+          <span className="hidden sm:inline">{t('viewer.apartments')}</span>
         </button>
       </div>
 
@@ -938,6 +967,55 @@ export function AdminDashboard() {
                     </td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'apartments' && (
+        <div className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] p-8">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-2xl font-bold text-[#8D784A]">{t('viewer.apartments')}</h2>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-[#CCBBA1]/10 border-b border-[#CCBBA1]">
+                <tr>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('buyer.building')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.number')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.floor')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.rooms')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.area')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.status')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#CCBBA1]">
+                {apartments.map((apt) => {
+                  const currentStatus = apt.status || 'available';
+
+                  return (
+                    <tr key={apt.id} className="hover:bg-[#CCBBA1]/10">
+                      <td className="px-4 py-3 text-sm text-[#8D784A]">{getBuildingName(apt.building.name)}</td>
+                      <td className="px-4 py-3 text-sm text-[#8D784A] font-semibold">{apt.apartment_number}</td>
+                      <td className="px-4 py-3 text-sm text-[#8D784A]">{formatFloor(apt.etage)}</td>
+                      <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.anzahl_zimmer}</td>
+                      <td className="px-4 py-3 text-sm text-[#8D784A]">{formatNumber(apt.wohnflache)} m²</td>
+                      <td className="px-4 py-3 text-sm">
+                        <select
+                          value={currentStatus}
+                          onChange={(e) => handleStatusChange(apt.id, e.target.value as 'available' | 'reserved' | 'sold')}
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#CCBBA1]/20 text-[#8D784A] border border-[#CCBBA1] hover:bg-[#CCBBA1]/30 focus:outline-none focus:ring-2 focus:ring-[#8D784A] cursor-pointer"
+                        >
+                          <option value="available">{t('viewer.available')}</option>
+                          <option value="reserved">{t('viewer.reserved')}</option>
+                          <option value="sold">{t('viewer.sold')}</option>
+                        </select>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

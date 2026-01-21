@@ -19,8 +19,8 @@ interface UserWithApartments extends Profile {
 }
 
 export function AdminDashboard() {
-  const { t, language, formatNumber, formatFloor, getBuildingName } = useLanguage();
-  const [activeTab, setActiveTab] = useState<'upload' | 'manage' | 'users' | 'apartments'>('upload');
+  const { t, language, formatNumber, formatFloor } = useLanguage();
+  const [activeTab, setActiveTab] = useState<'upload' | 'manage' | 'users'>('upload');
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [apartments, setApartments] = useState<ApartmentWithBuilding[]>([]);
   const [roomCategories, setRoomCategories] = useState<RoomCategory[]>([]);
@@ -60,19 +60,14 @@ export function AdminDashboard() {
   const fetchData = async () => {
     const [buildingsRes, apartmentsRes, roomsRes, photosRes, profilesRes] = await Promise.all([
       supabase.from('buildings').select('*').order('display_order'),
-      supabase.from('apartments').select('*, building:buildings(*)'),
+      supabase.from('apartments').select('*, building:buildings(*)').order('apartment_number'),
       supabase.from('room_categories').select('*').order('display_order'),
       supabase.from('photos').select('*').order('upload_date', { ascending: false }),
       supabase.from('profiles').select('*').order('created_at', { ascending: false }),
     ]);
 
     if (buildingsRes.data) setBuildings(buildingsRes.data);
-    if (apartmentsRes.data) {
-      const sortedApartments = (apartmentsRes.data as ApartmentWithBuilding[]).sort((a, b) => {
-        return parseInt(a.apartment_number) - parseInt(b.apartment_number);
-      });
-      setApartments(sortedApartments);
-    }
+    if (apartmentsRes.data) setApartments(apartmentsRes.data as ApartmentWithBuilding[]);
     if (roomsRes.data) setRoomCategories(roomsRes.data);
     if (photosRes.data) setPhotos(photosRes.data);
 
@@ -297,40 +292,34 @@ export function AdminDashboard() {
     e.preventDefault();
     if (!editingUser) return;
 
-    console.log('Attempting to update user:', editingUser.id);
-    console.log('New values:', { name: editUserName, email: editUserEmail, role: editUserRole });
-
     setUpdatingUser(true);
 
     try {
-      const updates: any = {
-        full_name: editUserName,
-        email: editUserEmail,
-        role: editUserRole,
-      };
-
-      const { data: updatedProfile, error: profileError } = await supabase
+      const { error: profileError } = await supabase
         .from('profiles')
-        .update(updates)
-        .eq('id', editingUser.id)
-        .select();
+        .update({
+          full_name: editUserName,
+          email: editUserEmail,
+          role: editUserRole,
+        })
+        .eq('id', editingUser.id);
 
-      if (profileError) {
-        console.error('Profile update error:', profileError);
-        throw new Error(`Failed to update profile: ${profileError.message}`);
+      if (profileError) throw profileError;
+
+      if (editUserPassword) {
+        const { error: authError } = await supabase.auth.admin.updateUserById(
+          editingUser.id,
+          { password: editUserPassword }
+        );
+        if (authError) console.error('Password update error:', authError);
       }
-
-      console.log('Profile updated successfully:', updatedProfile);
 
       const { error: deleteError } = await supabase
         .from('user_apartments')
         .delete()
         .eq('user_id', editingUser.id);
 
-      if (deleteError) {
-        console.error('Delete apartments error:', deleteError);
-        throw new Error(`Failed to update apartment assignments: ${deleteError.message}`);
-      }
+      if (deleteError) throw deleteError;
 
       if (editSelectedApartments.length > 0) {
         const assignments = editSelectedApartments.map(aptId => ({
@@ -342,18 +331,13 @@ export function AdminDashboard() {
           .from('user_apartments')
           .insert(assignments);
 
-        if (assignError) {
-          console.error('Assign apartments error:', assignError);
-          throw new Error(`Failed to assign apartments: ${assignError.message}`);
-        }
+        if (assignError) throw assignError;
       }
-
-      console.log('User update completed successfully');
 
       alert('User updated successfully!');
       setShowEditUser(false);
       setEditingUser(null);
-      await fetchData();
+      fetchData();
     } catch (error: any) {
       console.error('Update user error:', error);
       alert(`Failed to update user: ${error.message || 'Unknown error'}`);
@@ -373,23 +357,23 @@ export function AdminDashboard() {
         .delete()
         .eq('user_id', profile.id);
 
-      if (deleteAssignmentsError) {
-        console.error('Delete assignments error:', deleteAssignmentsError);
-        throw new Error(`Failed to delete user apartment assignments: ${deleteAssignmentsError.message}`);
-      }
+      if (deleteAssignmentsError) throw deleteAssignmentsError;
 
       const { error: deleteProfileError } = await supabase
         .from('profiles')
         .delete()
         .eq('id', profile.id);
 
-      if (deleteProfileError) {
-        console.error('Delete profile error:', deleteProfileError);
-        throw new Error(`Failed to delete user profile: ${deleteProfileError.message}`);
+      if (deleteProfileError) throw deleteProfileError;
+
+      const { error: deleteAuthError } = await supabase.auth.admin.deleteUser(profile.id);
+
+      if (deleteAuthError) {
+        console.error('Auth user delete error:', deleteAuthError);
       }
 
-      alert('User profile deleted successfully! Note: The authentication account still exists but cannot login without a profile.');
-      await fetchData();
+      alert('User deleted successfully!');
+      fetchData();
     } catch (error: any) {
       console.error('Delete user error:', error);
       alert(`Failed to delete user: ${error.message || 'Unknown error'}`);
@@ -399,35 +383,6 @@ export function AdminDashboard() {
   const filteredApartments = selectedBuilding
     ? apartments.filter((apt) => apt.building_id === selectedBuilding)
     : apartments;
-
-  const handleStatusChange = async (apartmentId: string, newStatus: 'available' | 'reserved' | 'sold') => {
-    console.log('Attempting to update apartment:', apartmentId, 'to status:', newStatus);
-
-    try {
-      const { data, error } = await supabase
-        .from('apartments')
-        .update({ status: newStatus })
-        .eq('id', apartmentId)
-        .select();
-
-      if (error) {
-        console.error('Error updating apartment status:', error);
-        alert(`Failed to update apartment status: ${error.message}`);
-        return;
-      }
-
-      console.log('Update successful, returned data:', data);
-
-      setApartments(apartments.map(apt =>
-        apt.id === apartmentId ? { ...apt, status: newStatus } : apt
-      ));
-
-      console.log('Status updated successfully');
-    } catch (error: any) {
-      console.error('Unexpected error:', error);
-      alert(`Failed to update apartment status: ${error.message || 'Unknown error'}`);
-    }
-  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -469,17 +424,6 @@ export function AdminDashboard() {
         >
           <Users className="w-5 h-5" />
           <span className="hidden sm:inline">{t('admin.users')}</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('apartments')}
-          className={`flex items-center gap-2 px-6 py-3 font-medium transition-all duration-200 rounded-lg ${
-            activeTab === 'apartments'
-              ? 'bg-[#8D784A] text-[#FEFEFE] shadow-md'
-              : 'text-[#8D784A] hover:bg-[#CCBBA1]/10'
-          }`}
-        >
-          <DoorOpen className="w-5 h-5" />
-          <span className="hidden sm:inline">{t('viewer.apartments')}</span>
         </button>
       </div>
 
@@ -994,55 +938,6 @@ export function AdminDashboard() {
                     </td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {activeTab === 'apartments' && (
-        <div className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] p-8">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold text-[#8D784A]">{t('viewer.apartments')}</h2>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-[#CCBBA1]/10 border-b border-[#CCBBA1]">
-                <tr>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('buyer.building')}</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.number')}</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.floor')}</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.rooms')}</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.area')}</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-[#8D784A]">{t('viewer.status')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#CCBBA1]">
-                {apartments.map((apt) => {
-                  const currentStatus = apt.status || 'available';
-
-                  return (
-                    <tr key={apt.id} className="hover:bg-[#CCBBA1]/10">
-                      <td className="px-4 py-3 text-sm text-[#8D784A]">{getBuildingName(apt.building.name)}</td>
-                      <td className="px-4 py-3 text-sm text-[#8D784A] font-semibold">{apt.apartment_number}</td>
-                      <td className="px-4 py-3 text-sm text-[#8D784A]">{formatFloor(apt.etage)}</td>
-                      <td className="px-4 py-3 text-sm text-[#8D784A]">{apt.anzahl_zimmer}</td>
-                      <td className="px-4 py-3 text-sm text-[#8D784A]">{formatNumber(apt.wohnflache)} m²</td>
-                      <td className="px-4 py-3 text-sm">
-                        <select
-                          value={currentStatus}
-                          onChange={(e) => handleStatusChange(apt.id, e.target.value as 'available' | 'reserved' | 'sold')}
-                          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#CCBBA1]/20 text-[#8D784A] border border-[#CCBBA1] hover:bg-[#CCBBA1]/30 focus:outline-none focus:ring-2 focus:ring-[#8D784A] cursor-pointer"
-                        >
-                          <option value="available">{t('viewer.available')}</option>
-                          <option value="reserved">{t('viewer.reserved')}</option>
-                          <option value="sold">{t('viewer.sold')}</option>
-                        </select>
-                      </td>
-                    </tr>
-                  );
-                })}
               </tbody>
             </table>
           </div>

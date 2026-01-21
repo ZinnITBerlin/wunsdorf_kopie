@@ -123,16 +123,16 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
           <div className="max-w-2xl mx-auto space-y-6">
             <div className="flex justify-center">
               <img
-                src="/screenshot_2025-11-15_at_20.50.41.png"
-                alt="Floor Plan"
-                className="w-full h-auto rounded-lg"
+                src="/Screenshot%202025-11-29%20at%2015.54.38.png"
+                alt="Grundriss"
+                className="w-full max-w-md h-auto rounded-lg"
               />
             </div>
             <div className="flex justify-center">
               <img
-                src="/screenshot_2025-11-15_at_20.50.34.png"
-                alt="Immobiliendetails"
-                className="w-full h-auto rounded-lg"
+                src="/Screenshot%202025-11-29%20at%2015.54.48.png"
+                alt="Flächenübersicht"
+                className="w-full max-w-2xl h-auto rounded-lg"
               />
             </div>
           </div>

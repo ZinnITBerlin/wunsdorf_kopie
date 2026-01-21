@@ -230,33 +230,12 @@ export function BuyerDashboard({ apartmentId, onBack }: BuyerDashboardProps) {
           </div>
         </div>
 
-        <div className="mt-8 space-y-4">
-          {apartment.wohnflache === 60.23 ? (
-            <>
-              <div className="overflow-hidden rounded-lg">
-                <img
-                  src="/screenshot_2025-11-15_at_20.50.34.png"
-                  alt="WE 2 Apartment Details"
-                  className="w-full h-auto"
-                />
-              </div>
-              <div className="overflow-hidden rounded-lg">
-                <img
-                  src="/screenshot_2025-11-15_at_20.50.41.png"
-                  alt="WE 2 Floor Plan"
-                  className="w-full h-auto"
-                />
-              </div>
-            </>
-          ) : (
-            <div className="overflow-hidden rounded-lg">
-              <img
-                src="/ZOS_251106_Visu_1.jpg"
-                alt={t('buyer.projectViewAlt')}
-                className="w-full h-auto"
-              />
-            </div>
-          )}
+        <div className="mt-8 overflow-hidden rounded-lg">
+          <img
+            src={apartment.apartment_number === '1' ? "/ZOS_251106_Visu_1.jpg" : "/ZOS_251106_Visu_1.jpg"}
+            alt={t('buyer.projectViewAlt')}
+            className="w-full h-auto"
+          />
         </div>
       </div>
 

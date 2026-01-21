@@ -297,6 +297,9 @@ export function AdminDashboard() {
     e.preventDefault();
     if (!editingUser) return;
 
+    console.log('Attempting to update user:', editingUser.id);
+    console.log('New values:', { name: editUserName, email: editUserEmail, role: editUserRole });
+
     setUpdatingUser(true);
 
     try {
@@ -306,15 +309,18 @@ export function AdminDashboard() {
         role: editUserRole,
       };
 
-      const { error: profileError } = await supabase
+      const { data: updatedProfile, error: profileError } = await supabase
         .from('profiles')
         .update(updates)
-        .eq('id', editingUser.id);
+        .eq('id', editingUser.id)
+        .select();
 
       if (profileError) {
         console.error('Profile update error:', profileError);
         throw new Error(`Failed to update profile: ${profileError.message}`);
       }
+
+      console.log('Profile updated successfully:', updatedProfile);
 
       const { error: deleteError } = await supabase
         .from('user_apartments')
@@ -342,17 +348,9 @@ export function AdminDashboard() {
         }
       }
 
-      let successMessage = 'User updated successfully!';
+      console.log('User update completed successfully');
 
-      if (editUserPassword && editUserPassword.length >= 6) {
-        successMessage += ' Note: Password changes are not available in this version.';
-      }
-
-      if (editUserEmail !== editingUser.email) {
-        successMessage += ' Note: Email is updated in the profile but auth email remains unchanged.';
-      }
-
-      alert(successMessage);
+      alert('User updated successfully!');
       setShowEditUser(false);
       setEditingUser(null);
       await fetchData();
@@ -403,12 +401,14 @@ export function AdminDashboard() {
     : apartments;
 
   const handleStatusChange = async (apartmentId: string, newStatus: 'available' | 'reserved' | 'sold') => {
+    console.log('Attempting to update apartment:', apartmentId, 'to status:', newStatus);
+
     try {
       const { data, error } = await supabase
         .from('apartments')
         .update({ status: newStatus })
         .eq('id', apartmentId)
-        .select('*, building:buildings(*)');
+        .select();
 
       if (error) {
         console.error('Error updating apartment status:', error);
@@ -416,8 +416,13 @@ export function AdminDashboard() {
         return;
       }
 
-      await fetchData();
-      alert('Apartment status updated successfully!');
+      console.log('Update successful, returned data:', data);
+
+      setApartments(apartments.map(apt =>
+        apt.id === apartmentId ? { ...apt, status: newStatus } : apt
+      ));
+
+      console.log('Status updated successfully');
     } catch (error: any) {
       console.error('Unexpected error:', error);
       alert(`Failed to update apartment status: ${error.message || 'Unknown error'}`);

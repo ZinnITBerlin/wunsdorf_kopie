@@ -106,7 +106,7 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
     // Map apartment numbers to WE format
     // If apartment numbers are like "1", "2", "3", etc., pad with zeros for 2 digits
     const paddedNumber = apartmentNumber.padStart(2, '0');
-    return `/floor-plans/WE${paddedNumber}_page-0001.jpg`;
+    return `/WE${paddedNumber}_page-0001.jpg`;
   };
 
   return (

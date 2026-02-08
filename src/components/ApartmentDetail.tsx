@@ -99,16 +99,6 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
     return translations[roomName] || roomName;
   };
 
-  // Function to get the floor plan image URL based on apartment number
-  const getFloorPlanImage = () => {
-    const apartmentNumber = apartment.apartment_number;
-    
-    // Map apartment numbers to WE format
-    // If apartment numbers are like "1", "2", "3", etc., pad with zeros for 2 digits
-    const paddedNumber = apartmentNumber.padStart(2, '0');
-    return `/WE${paddedNumber}_page-0001.jpg`;
-  };
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <button
@@ -133,15 +123,9 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
           <div className="max-w-2xl mx-auto">
             <div className="flex justify-center">
               <img
-                src={getFloorPlanImage()}
+                src={`/WE${apartment.apartment_number.padStart(2, '0')}_page-0001.jpg`}
                 alt={`Floor plan for apartment ${apartment.apartment_number}`}
                 className="w-full max-w-4xl h-auto rounded-lg"
-                onError={(e) => {
-                  // Fallback if image doesn't exist
-                  console.warn(`Image not found: ${getFloorPlanImage()}`);
-                  e.currentTarget.src = '/floor-plans/default-floorplan.jpg';
-                  e.currentTarget.alt = 'Default floor plan';
-                }}
               />
             </div>
           </div>

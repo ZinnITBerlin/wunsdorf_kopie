@@ -1,7 +1,7 @@
 import { useEffect, useState, FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Database } from '../lib/database.types';
-import { Building2, DoorOpen, Upload, Trash2, Users, Settings, Image as ImageIcon, UserPlus, X, Edit2, AlertCircle, CheckCircle } from 'lucide-react';
+import { Building2, DoorOpen, Upload, Trash2, Users, Settings, Image as ImageIcon, UserPlus, X, Edit2, AlertCircle, CheckCircle, ChevronDown, ChevronUp } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { validateEmail, validatePassword, getPasswordStrength } from '../lib/validation';
 
@@ -53,6 +53,7 @@ export function AdminDashboard() {
   const [editSelectedApartments, setEditSelectedApartments] = useState<string[]>([]);
   const [editSelectedBuilding, setEditSelectedBuilding] = useState<string>('');
   const [updatingUser, setUpdatingUser] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
 
   const [emailError, setEmailError] = useState('');
   const [passwordErrors, setPasswordErrors] = useState<string[]>([]);
@@ -201,6 +202,44 @@ export function AdminDashboard() {
 
     alert(t('admin.deleteSuccess'));
     fetchData();
+  };
+
+  const toggleGroup = (groupId: string) => {
+    setExpandedGroups(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(groupId)) {
+        newSet.delete(groupId);
+      } else {
+        newSet.add(groupId);
+      }
+      return newSet;
+    });
+  };
+
+  const groupPhotosByLocation = () => {
+    const grouped: {
+      building: { [key: string]: Photo[] };
+      apartment: { [key: string]: Photo[] };
+    } = {
+      building: {},
+      apartment: {},
+    };
+
+    photos.forEach(photo => {
+      if (photo.building_id && !photo.apartment_id) {
+        if (!grouped.building[photo.building_id]) {
+          grouped.building[photo.building_id] = [];
+        }
+        grouped.building[photo.building_id].push(photo);
+      } else if (photo.apartment_id) {
+        if (!grouped.apartment[photo.apartment_id]) {
+          grouped.apartment[photo.apartment_id] = [];
+        }
+        grouped.apartment[photo.apartment_id].push(photo);
+      }
+    });
+
+    return grouped;
   };
 
   const handleCreateUser = async (e: FormEvent<HTMLFormElement>) => {
@@ -650,46 +689,169 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {activeTab === 'manage' && (
-        <div className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] p-8">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold text-[#8D784A]">{t('admin.managePhotos')}</h2>
-            <div className="px-4 py-2 bg-[#8D784A]/10 rounded-full">
-              <p className="text-sm font-semibold text-[#8D784A]">{photos.length} photo{photos.length !== 1 ? 's' : ''}</p>
-            </div>
-          </div>
+      {activeTab === 'manage' && (() => {
+        const groupedPhotos = groupPhotosByLocation();
+        const buildingPhotoCounts = Object.values(groupedPhotos.building).reduce((sum, arr) => sum + arr.length, 0);
+        const apartmentPhotoCounts = Object.values(groupedPhotos.apartment).reduce((sum, arr) => sum + arr.length, 0);
+        const totalPhotos = buildingPhotoCounts + apartmentPhotoCounts;
 
-          {photos.length === 0 ? (
-            <div className="bg-[#CCBBA1]/10 border border-[#CCBBA1] rounded-xl p-12 text-center">
-              <ImageIcon className="w-12 h-12 text-[#8D784A] mx-auto mb-4" />
-              <p className="text-[#8D784A] font-medium">{t('admin.noPhotos')}</p>
+        return (
+          <div className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] p-8">
+            <div className="flex items-center justify-between mb-8">
+              <h2 className="text-2xl font-bold text-[#8D784A]">{t('admin.managePhotos')}</h2>
+              <div className="px-4 py-2 bg-[#8D784A]/10 rounded-full">
+                <p className="text-sm font-semibold text-[#8D784A]">{totalPhotos} {language === 'de' ? 'Foto' : 'photo'}{totalPhotos !== 1 ? 's' : ''}</p>
+              </div>
             </div>
-          ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {photos.map((photo) => (
-                <div key={photo.id} className="bg-[#CCBBA1]/10 rounded-lg overflow-hidden border border-[#CCBBA1]">
-                  <div className="aspect-[4/3] bg-[#CCBBA1]/20">
-                    <img src={photo.file_url} alt={photo.caption} className="w-full h-full object-cover" />
-                  </div>
-                  <div className="p-3">
-                    {photo.caption && <p className="text-sm text-[#8D784A] mb-2 line-clamp-2">{photo.caption}</p>}
-                    <div className="text-xs text-[#8D784A]/70 mb-2">
-                      {new Date(photo.upload_date).toLocaleDateString()}
+
+            {totalPhotos === 0 ? (
+              <div className="bg-[#CCBBA1]/10 border border-[#CCBBA1] rounded-xl p-12 text-center">
+                <ImageIcon className="w-12 h-12 text-[#8D784A] mx-auto mb-4" />
+                <p className="text-[#8D784A] font-medium">{t('admin.noPhotos')}</p>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {Object.keys(groupedPhotos.building).length > 0 && (
+                  <div>
+                    <h3 className="text-lg font-semibold text-[#8D784A] mb-4 flex items-center gap-2">
+                      <Building2 className="w-5 h-5" />
+                      {language === 'de' ? 'Baufortschritt' : 'Building Progress'} ({buildingPhotoCounts})
+                    </h3>
+                    <div className="space-y-4">
+                      {Object.entries(groupedPhotos.building).map(([buildingId, buildingPhotos]) => {
+                        const building = buildings.find(b => b.id === buildingId);
+                        const groupId = `building-${buildingId}`;
+                        const isExpanded = expandedGroups.has(groupId);
+
+                        return (
+                          <div key={buildingId} className="border border-[#CCBBA1] rounded-xl overflow-hidden">
+                            <button
+                              onClick={() => toggleGroup(groupId)}
+                              className="w-full flex items-center justify-between p-4 bg-[#CCBBA1]/10 hover:bg-[#CCBBA1]/20 transition-colors"
+                            >
+                              <div className="flex items-center gap-3">
+                                <Building2 className="w-5 h-5 text-[#8D784A]" />
+                                <span className="font-semibold text-[#8D784A]">
+                                  {building ? getBuildingName(building.name) : buildingId}
+                                </span>
+                                <span className="text-sm text-[#8D784A]/70">
+                                  ({buildingPhotos.length} {language === 'de' ? 'Foto' : 'photo'}{buildingPhotos.length !== 1 ? 's' : ''})
+                                </span>
+                              </div>
+                              {isExpanded ? (
+                                <ChevronUp className="w-5 h-5 text-[#8D784A]" />
+                              ) : (
+                                <ChevronDown className="w-5 h-5 text-[#8D784A]" />
+                              )}
+                            </button>
+                            {isExpanded && (
+                              <div className="p-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {buildingPhotos.map((photo) => (
+                                  <div key={photo.id} className="bg-[#CCBBA1]/10 rounded-lg overflow-hidden border border-[#CCBBA1]">
+                                    <div className="aspect-[4/3] bg-[#CCBBA1]/20">
+                                      <img src={photo.file_url} alt={photo.caption} className="w-full h-full object-cover" />
+                                    </div>
+                                    <div className="p-3">
+                                      {photo.caption && <p className="text-sm text-[#8D784A] mb-2 line-clamp-2">{photo.caption}</p>}
+                                      <div className="text-xs text-[#8D784A]/70 mb-2">
+                                        {new Date(photo.upload_date).toLocaleDateString()}
+                                      </div>
+                                      <button
+                                        onClick={() => handleDeletePhoto(photo)}
+                                        className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition-colors text-sm"
+                                      >
+                                        <Trash2 className="w-4 h-4" />
+                                        {t('admin.delete')}
+                                      </button>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
-                    <button
-                      onClick={() => handleDeletePhoto(photo)}
-                      className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition-colors text-sm"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      {t('admin.delete')}
-                    </button>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+                )}
+
+                {Object.keys(groupedPhotos.apartment).length > 0 && (
+                  <div>
+                    <h3 className="text-lg font-semibold text-[#8D784A] mb-4 flex items-center gap-2">
+                      <DoorOpen className="w-5 h-5" />
+                      {language === 'de' ? 'Wohnungen' : 'Apartments'} ({apartmentPhotoCounts})
+                    </h3>
+                    <div className="space-y-4">
+                      {Object.entries(groupedPhotos.apartment)
+                        .sort(([, photosA], [, photosB]) => {
+                          const aptA = apartments.find(a => a.id === photosA[0]?.apartment_id);
+                          const aptB = apartments.find(a => a.id === photosB[0]?.apartment_id);
+                          if (!aptA || !aptB) return 0;
+                          return parseInt(aptA.apartment_number) - parseInt(aptB.apartment_number);
+                        })
+                        .map(([apartmentId, apartmentPhotos]) => {
+                          const apartment = apartments.find(a => a.id === apartmentId);
+                          const groupId = `apartment-${apartmentId}`;
+                          const isExpanded = expandedGroups.has(groupId);
+
+                          return (
+                            <div key={apartmentId} className="border border-[#CCBBA1] rounded-xl overflow-hidden">
+                              <button
+                                onClick={() => toggleGroup(groupId)}
+                                className="w-full flex items-center justify-between p-4 bg-[#CCBBA1]/10 hover:bg-[#CCBBA1]/20 transition-colors"
+                              >
+                                <div className="flex items-center gap-3">
+                                  <DoorOpen className="w-5 h-5 text-[#8D784A]" />
+                                  <span className="font-semibold text-[#8D784A]">
+                                    {apartment
+                                      ? `${getBuildingName(apartment.building.name)} - ${language === 'de' ? 'WE-Nr' : 'Apt'} ${apartment.apartment_number}`
+                                      : apartmentId}
+                                  </span>
+                                  <span className="text-sm text-[#8D784A]/70">
+                                    ({apartmentPhotos.length} {language === 'de' ? 'Foto' : 'photo'}{apartmentPhotos.length !== 1 ? 's' : ''})
+                                  </span>
+                                </div>
+                                {isExpanded ? (
+                                  <ChevronUp className="w-5 h-5 text-[#8D784A]" />
+                                ) : (
+                                  <ChevronDown className="w-5 h-5 text-[#8D784A]" />
+                                )}
+                              </button>
+                              {isExpanded && (
+                                <div className="p-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                  {apartmentPhotos.map((photo) => (
+                                    <div key={photo.id} className="bg-[#CCBBA1]/10 rounded-lg overflow-hidden border border-[#CCBBA1]">
+                                      <div className="aspect-[4/3] bg-[#CCBBA1]/20">
+                                        <img src={photo.file_url} alt={photo.caption} className="w-full h-full object-cover" />
+                                      </div>
+                                      <div className="p-3">
+                                        {photo.caption && <p className="text-sm text-[#8D784A] mb-2 line-clamp-2">{photo.caption}</p>}
+                                        <div className="text-xs text-[#8D784A]/70 mb-2">
+                                          {new Date(photo.upload_date).toLocaleDateString()}
+                                        </div>
+                                        <button
+                                          onClick={() => handleDeletePhoto(photo)}
+                                          className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition-colors text-sm"
+                                        >
+                                          <Trash2 className="w-4 h-4" />
+                                          {t('admin.delete')}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {activeTab === 'apartments' && (
         <div className="bg-white rounded-2xl shadow-lg border border-[#CCBBA1] p-8">

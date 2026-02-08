@@ -99,6 +99,16 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
     return translations[roomName] || roomName;
   };
 
+  // Function to get the floor plan image URL based on apartment number
+  const getFloorPlanImage = () => {
+    const apartmentNumber = apartment.apartment_number;
+    
+    // Map apartment numbers to WE format
+    // If apartment numbers are like "1", "2", "3", etc., pad with zeros for 2 digits
+    const paddedNumber = apartmentNumber.padStart(2, '0');
+    return `/floor-plans/WE${paddedNumber}_page-0001.jpg`;
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <button
@@ -120,42 +130,20 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
 
       <div className="mb-10 space-y-6">
         <div className="bg-white rounded-2xl shadow-lg p-8 border border-[#CCBBA1]">
-          <div className="max-w-2xl mx-auto space-y-6">
-            {['2', '3', '12', '13', '22', '23', '32', '33', '42', '43'].includes(apartment.apartment_number) ? (
-              <>
-                <div className="flex justify-center">
-                  <img
-                    src="/screenshot_2025-11-15_at_20.50.41.png"
-                    alt="Grundriss"
-                    className="w-full max-w-md h-auto rounded-lg"
-                  />
-                </div>
-                <div className="flex justify-center">
-                  <img
-                    src="/screenshot_2025-11-15_at_20.50.34.png"
-                    alt="Flächenübersicht"
-                    className="w-full max-w-2xl h-auto rounded-lg"
-                  />
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="flex justify-center">
-                  <img
-                    src="/Screenshot%202025-11-29%20at%2015.54.38.png"
-                    alt="Grundriss"
-                    className="w-full max-w-md h-auto rounded-lg"
-                  />
-                </div>
-                <div className="flex justify-center">
-                  <img
-                    src="/Screenshot%202025-11-29%20at%2015.54.48.png"
-                    alt="Flächenübersicht"
-                    className="w-full max-w-2xl h-auto rounded-lg"
-                  />
-                </div>
-              </>
-            )}
+          <div className="max-w-2xl mx-auto">
+            <div className="flex justify-center">
+              <img
+                src={getFloorPlanImage()}
+                alt={`Floor plan for apartment ${apartment.apartment_number}`}
+                className="w-full max-w-4xl h-auto rounded-lg"
+                onError={(e) => {
+                  // Fallback if image doesn't exist
+                  console.warn(`Image not found: ${getFloorPlanImage()}`);
+                  e.currentTarget.src = '/floor-plans/default-floorplan.jpg';
+                  e.currentTarget.alt = 'Default floor plan';
+                }}
+              />
+            </div>
           </div>
         </div>
         <div className="bg-[#CCBBA1]/10 border border-[#CCBBA1] rounded-xl p-6">

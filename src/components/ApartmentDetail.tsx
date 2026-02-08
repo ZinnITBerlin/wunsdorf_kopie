@@ -123,7 +123,7 @@ export function ApartmentDetail({ apartmentId }: ApartmentDetailProps) {
           <div className="max-w-2xl mx-auto">
             <div className="flex justify-center">
               <img
-                src={`/WE${apartment.apartment_number.padStart(2, '0')}_page-0001.jpg`}
+                src={`/we${apartment.apartment_number.padStart(2, '0')}_page-0001.jpg`}
                 alt={`Floor plan for apartment ${apartment.apartment_number}`}
                 className="w-full max-w-4xl h-auto rounded-lg"
               />

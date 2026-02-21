@@ -116,7 +116,7 @@ WHERE apartment_number = 'A1';
 Once you create users, use these for testing:
 
 **Admin Account:**
-- Email: volker@gg-projekte.de
+- Email: (set during creation)
 - Password: (set during creation)
 
 **Buyer Accounts:**

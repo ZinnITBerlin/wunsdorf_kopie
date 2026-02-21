@@ -15,16 +15,16 @@ Go to your Supabase Dashboard:
 1. Navigate to Authentication → Users
 2. Click "Add user" → "Create new user"
 3. Enter:
-   - **Email**: `mahriovezmyradova27@gmail.com`
-   - **Password**: `CinqueTerre` (or your choice)
+   - **Email**: `youremail@gmail.com`
+   - **Password**: `your choice`
    - Enable "Auto Confirm User"
 4. Click "Create user"
 5. After creation, run this SQL in the SQL Editor:
 
 ```sql
 UPDATE profiles
-SET role = 'admin', full_name = 'Mahri Ovezmyradova'
-WHERE email = 'mahriovezmyradova27@gmail.com';
+SET role = 'admin', full_name = 'youremail@gmail.com'
+WHERE email = 'your choice';
 ```
 
 ### 2. Create Buyer Accounts
@@ -72,8 +72,8 @@ WHERE apartment_number = 'A1';
 
 ## Using the Portal
 
-### Admin Access (Volker)
-1. Login with `volker@gg-projekte.de`
+### Admin Access ()
+1. Login with ``
 2. You'll see the Admin Dashboard with three tabs:
    - **Upload Photos**: Upload construction photos by building or apartment/room
    - **Manage Photos**: View and delete existing photos
